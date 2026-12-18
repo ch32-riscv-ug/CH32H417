@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/10/15
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -45,7 +45,6 @@ u8 RTC_Set(u16 syear, u8 smon, u8 sday, u8 hour, u8 min, u8 sec);
 
 volatile uint8_t Calibration_STA = 0;
 
-#if Func_Run_V3F
 void RTC_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void TIM1_UP_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
@@ -68,11 +67,9 @@ void RTC_IRQHandler(void)
             RTC_ClearITPendingBit(RTC_FLAG_ALR);
             RTC_Get();
         }
-        #if 0
         printf("year/month/day/week/hour/min/sec:\r\n");
         printf("%d-%d-%d  %d  %d:%d:%d\r\n", calendar.w_year, calendar.w_month, calendar.w_date,
                calendar.week, calendar.hour, calendar.min, calendar.sec);
-        #endif
     }
     else
     {
@@ -90,9 +87,10 @@ void RTC_IRQHandler(void)
 
                 TIM1->CTLR1 &= ~TIM_CEN;
                 CalibrationVal = TIM1->CNT + CalibrationTIMCir * 65536;
-                #if 0
+
                 CalibrationVal < 1000000 ? printf("Calibration val = %d\n", 1000000 - CalibrationVal) : printf("Calibration val = %d\n", CalibrationVal - 1000000);
-                #endif
+                ;
+
                 TIM1->CNT = 0;
                 Calibration_STA = 0;
                 CalibrationFlag = 1;
@@ -109,7 +107,6 @@ void TIM1_UP_IRQHandler()
         CalibrationTIMCir += 1;
     TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 }
-#endif
 
 /*********************************************************************
  * @fn      TIM1_OutCompare_Init

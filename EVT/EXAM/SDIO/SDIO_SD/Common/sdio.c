@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : sdio.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/16
+* Version            : V1.0.1
+* Date               : 2025/07/16
 * Description        : This file contains the headers of the SDIO.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -538,6 +538,7 @@ SD_Error SD_EnableWideBusOperation( u32 wmode )
             {
                 SDIO->CLKCR &= ~( 3 << 11 );
                 SDIO->CLKCR |= ( u16 )wmode << 11;
+                SDIO->CLKCR |= 0 << 14;
             }
         }
     }
@@ -1128,6 +1129,7 @@ SD_Error SD_WriteBlock( u8 *buf, long long addr,  u16 blksize )
         }
         if( timeout == 0 )
         {
+            SD_Init();
             return SD_DATA_TIMEOUT;
         }
         timeout = SDIO_DATATIMEOUT;
@@ -1396,9 +1398,6 @@ SD_Error SD_WriteMultiBlocks( u8 *buf, long long addr, u16 blksize, u32 nblks )
     }
     return errorstatus;
 }
-
-#if Func_Run_V3F
-
 void SDIO_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 
 /*********************************************************************
@@ -1412,8 +1411,6 @@ void SDIO_IRQHandler( void )
 {
     SD_ProcessIRQSrc();
 }
-
-#endif
 
 /*********************************************************************
  * @fn      SD_ProcessIRQSrc
@@ -1896,7 +1893,7 @@ SD_Error FindSCR( u16 rca, u32 *pscr )
         return errorstatus;
     }
 
-    SDIO_CmdInitStructure.SDIO_Argument = ( uint32_t ) rca << 16;
+    SDIO_CmdInitStructure.SDIO_Argument = ( uint32_t ) RCA << 16;
     SDIO_CmdInitStructure.SDIO_CmdIndex = SD_CMD_APP_CMD;
     SDIO_CmdInitStructure.SDIO_Response = SDIO_Response_Short;
     SDIO_CmdInitStructure.SDIO_Wait = SDIO_Wait_No;

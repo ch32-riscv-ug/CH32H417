@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
  * File Name          : iap.c
  * Author             : WCH
- * Version            : V1.0.3
- * Date               : 2026/10/16
+ * Version            : V1.0.1
+ * Date               : 2025/01/09
  * Description        : IAP
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -13,17 +13,19 @@
 #include "string.h"
 #include "flash.h"
 #include "core_riscv.h"
-#include "usb_inf.h"
+
 /******************************************************************************/
 
+iapfun jump2app;
 vu32 Program_addr = FLASH_Base;
 vu32 Verify_addr = FLASH_Base;
+vu32 User_APP_Addr_offset = 0x6000;
 vu8 Verify_Star_flag = 0;
 vu8 Fast_Program_Buf[1024*10];
 vu32 CodeLen = 0;
 vu8 End_Flag = 0;
-u8 IAP_Deal_Buf[USBD_DATA_SIZE+4];
-#define  isp_cmd_t   ((isp_cmd  *)IAP_Deal_Buf)
+u8 EP2_Rx_Buffer[USBD_DATA_SIZE+4];
+#define  isp_cmd_t   ((isp_cmd  *)EP2_Rx_Buffer)
 #define  Size_256B         0x100
 #define  Size_4KB          0x1000
 #define  Size_8KB          0x2000
@@ -40,13 +42,13 @@ vu32 Flash_Erase_Page_Size = Size_8KB;
  */
 u8 RecData_Deal(void)
 {
-    uint32_t  i, s, Length,temp;
+    uint32_t  i, s, Lenth,temp;
     vu8 *PBuf = NULL;
-    Length = isp_cmd_t->other.buf[1];
+    Lenth = isp_cmd_t->other.buf[1];
 
     switch ( isp_cmd_t->other.buf[0]) {
     case CMD_IAP_ERASE:
-
+        FLASH_Unlock_Fast();
         if(((*(vu32*)FLASH_CFGR0_BASE) & (1<<28)) != 0)
         {
             Flash_Erase_Page_Size = Size_8KB;
@@ -59,14 +61,15 @@ u8 RecData_Deal(void)
         break;
 
     case CMD_IAP_PROM:
-        for (i = 0; i < Length; i++) 
+        for (i = 0; i < Lenth; i++) 
         {
             Fast_Program_Buf[CodeLen + i] = isp_cmd_t->program.data[i];
         }
-        CodeLen += Length;
+        CodeLen += Lenth;
         if (CodeLen >= Flash_Erase_Page_Size) {
+            FLASH_Unlock_Fast();
 
-            FLASH_ROM_ERASE(Program_addr,Flash_Erase_Page_Size);
+            FLASH_ErasePage(Program_addr);
             PBuf = Fast_Program_Buf;
             for (uint32_t j = 0; j < (Flash_Erase_Page_Size/256);j++)
             {
@@ -98,8 +101,8 @@ u8 RecData_Deal(void)
             }
             temp = CodeLen;
             PBuf = Fast_Program_Buf;
+            FLASH_ErasePage(Program_addr& (~(Flash_Erase_Page_Size-1)));
 
-            FLASH_ROM_ERASE(Program_addr& (~(Flash_Erase_Page_Size-1)),Flash_Erase_Page_Size);
             for(i = 0;i < ((temp+Size_256B-1)/Size_256B);i++)
             {
                 CH32_IAP_Program(Program_addr, (u32*) PBuf);
@@ -111,14 +114,14 @@ u8 RecData_Deal(void)
         }  
 
         s = ERR_SUCCESS;
-        for (i = 0; i < Length; i++) {
+        for (i = 0; i < Lenth; i++) {
             if (isp_cmd_t->verify.data[i] != *(u8*) (Verify_addr + i)) {
                 s = ERR_ERROR;
                 break;
             }
         }
 
-        Verify_addr += Length;
+        Verify_addr += Lenth;
         break;
 
     case CMD_IAP_END:
@@ -128,7 +131,10 @@ u8 RecData_Deal(void)
         Verify_addr = FLASH_Base;
         s = ERR_End;
 
-        FLASH_ROM_ERASE(CalAddr & (~(Flash_Erase_Page_Size-1)),Flash_Erase_Page_Size);
+        FLASH_ErasePage(CalAddr & (~(Flash_Erase_Page_Size-1)));
+        
+        FLASH->CTLR |= ((uint32_t)0x00008000);
+        FLASH->CTLR |= ((uint32_t)0x00000080);
 
         break;
     case CMD_JUMP_IAP:
@@ -154,13 +160,14 @@ u8 RecData_Deal(void)
  */
 u8 UART_RecData_Deal(void)
 {
-    uint32_t  i, s, Length,temp;
+    uint32_t  i, s, Lenth,temp;
     vu8 *PBuf = NULL;
 
-    Length = isp_cmd_t->UART.Len;
+    Lenth = isp_cmd_t->UART.Len;
     switch ( isp_cmd_t->UART.Cmd) {
     case CMD_IAP_ERASE:
 
+        FLASH_Unlock_Fast();
         if(((*(vu32*)FLASH_CFGR0_BASE) & (1<<28)) != 0)
         {
             Flash_Erase_Page_Size = Size_8KB;
@@ -173,14 +180,15 @@ u8 UART_RecData_Deal(void)
         break;
 
     case CMD_IAP_PROM:
-        for (i = 0; i < Length; i++) 
+        for (i = 0; i < Lenth; i++) 
         {
             Fast_Program_Buf[CodeLen + i] = isp_cmd_t->UART.data[i];
         }
-        CodeLen += Length;
+        CodeLen += Lenth;
         if (CodeLen >= Flash_Erase_Page_Size) 
         {
-            FLASH_ROM_ERASE(Program_addr,Flash_Erase_Page_Size);
+            FLASH_Unlock_Fast();
+            FLASH_ErasePage(Program_addr);
             PBuf = Fast_Program_Buf;
             for (uint32_t j = 0; j < (Flash_Erase_Page_Size/256);j++)
             {
@@ -213,7 +221,8 @@ u8 UART_RecData_Deal(void)
                 }
                 temp = CodeLen;
                 PBuf = Fast_Program_Buf;
-                FLASH_ROM_ERASE(Program_addr& (~(Flash_Erase_Page_Size-1)),Flash_Erase_Page_Size);
+                FLASH_ErasePage(Program_addr& (~(Flash_Erase_Page_Size-1)));
+
                 for(i = 0;i < ((temp+Size_256B-1)/Size_256B);i++)
                 {
                     CH32_IAP_Program(Program_addr, (u32*) PBuf);
@@ -225,7 +234,7 @@ u8 UART_RecData_Deal(void)
         }  
 
         s = ERR_SUCCESS;
-        for (i = 0; i < Length; i++) 
+        for (i = 0; i < Lenth; i++) 
         {
             if (isp_cmd_t->UART.data[i] != *(u8*) (Verify_addr + i)) 
             {
@@ -234,7 +243,7 @@ u8 UART_RecData_Deal(void)
             }
         }
 
-        Verify_addr += Length;
+        Verify_addr += Lenth;
         break;
 
     case CMD_IAP_END:
@@ -243,7 +252,9 @@ u8 UART_RecData_Deal(void)
         Program_addr = FLASH_Base;
         Verify_addr = FLASH_Base;
         s = ERR_End;
-        FLASH_ROM_ERASE(CalAddr & (~(Flash_Erase_Page_Size-1)),Flash_Erase_Page_Size);
+        FLASH_ErasePage(CalAddr & (~(Flash_Erase_Page_Size-1)));
+        FLASH->CTLR |= ((uint32_t)0x00008000);
+        FLASH->CTLR |= ((uint32_t)0x00000080);
 
         break;
 

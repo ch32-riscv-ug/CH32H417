@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : eth_driver.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2026/09/07
+* Version            : V1.0.0
+* Date               : 2024/05/05
 * Description        : eth program body.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -13,11 +13,11 @@
 #include "string.h"
 #include "eth_driver.h"
 
-__attribute__((__aligned__(32))) ETH_DMADESCTypeDef DMARxDscrTab[ETH_RXBUFNB];       /* MAC receive descriptor, 32-byte aligned*/
-__attribute__((__aligned__(32))) ETH_DMADESCTypeDef DMATxDscrTab[ETH_TXBUFNB];       /* MAC send descriptor, 32-byte aligned */
+__attribute__((__aligned__(32))) ETH_DMADESCTypeDef DMARxDscrTab[ETH_RXBUFNB];       /* MAC receive descriptor, 4-byte aligned*/
+__attribute__((__aligned__(32))) ETH_DMADESCTypeDef DMATxDscrTab[ETH_TXBUFNB];       /* MAC send descriptor, 4-byte aligned */
 
-__attribute__((__aligned__(32))) uint8_t  MACRxBuf[ETH_RXBUFNB*ETH_RX_BUF_SZE];      /* MAC receive buffer, 32-byte aligned */
-__attribute__((__aligned__(32))) uint8_t  MACTxBuf[ETH_TXBUFNB*ETH_TX_BUF_SZE];      /* MAC send buffer, 32-byte aligned */
+__attribute__((__aligned__(4))) uint8_t  MACRxBuf[ETH_RXBUFNB*ETH_RX_BUF_SZE];      /* MAC receive buffer, 4-byte aligned */
+__attribute__((__aligned__(4))) uint8_t  MACTxBuf[ETH_TXBUFNB*ETH_TX_BUF_SZE];      /* MAC send buffer, 4-byte aligned */
 
 __attribute__((__aligned__(4))) SOCK_INF SocketInf[WCHNET_MAX_SOCKET_NUM];          /* Socket information table, 4-byte alignment */
 const uint16_t MemNum[8] = {WCHNET_NUM_IPRAW,
@@ -467,6 +467,7 @@ void PHY_LEDCfg(void)
  */
 uint32_t ETH_RegInit( ETH_InitTypeDef* ETH_InitStruct, uint16_t PHYAddress )
 {
+    uint16_t tmpreg = 0;
     /* Set the SMI interface clock, set as the main frequency divided by 42  */
     ETH->MACMIIAR = (uint32_t)ETH_MACMIIAR_CR_Div42;
 
@@ -504,7 +505,9 @@ uint32_t ETH_RegInit( ETH_InitTypeDef* ETH_InitStruct, uint16_t PHYAddress )
                     ETH_InitStruct->ETH_ForwardUndersizedGoodFrames);
 
     /* Reset the physical layer */
-    ETH_WritePHYRegister(PHYAddress, PHY_BCR, PHY_Reset);
+    tmpreg = ETH_ReadPHYRegister(PHYAddress, PHY_BCR);
+    tmpreg |= PHY_Reset;
+    ETH_WritePHYRegister(PHYAddress, PHY_BCR, tmpreg);
     return ETH_SUCCESS;
 }
 

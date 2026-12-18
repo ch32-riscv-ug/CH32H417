@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/16
+* Version            : V1.0.1
+* Date               : 2025/09/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -15,10 +15,8 @@
 
 #define ADC_SPEED   ADC_SPEED_High
 //#define ADC_SPEED   ADC_SPEED_Low
-/* Global define */
-#define Num 1024
-/* Global Variable */
-vu16 TxBuf[Num];
+
+u16 TxBuf[1024];
 /*********************************************************************
  * @fn      USBHS_PLL
  *
@@ -141,20 +139,22 @@ void Hardware(void)
     printf("USBHS ready\r\n");
     ADC_Function_Init();
     ADC_RegularChannelConfig(ADC1, ADC_Channel_1, 1, ADC_SampleTime_CyclesMode5);
-    DMA_Rx_Init(DMA1_Channel1, (int32_t)& ADC1->RDATAR, (uint32_t)TxBuf, Num);
+    DMA_Rx_Init(DMA1_Channel1, (int32_t)& ADC1->RDATAR, (uint32_t)TxBuf, 1024);
     DMA_MuxChannelConfig(DMA_MuxChannel1, 0x78); 
-    DMA_Cmd(DMA1_Channel1, ENABLE);  
+    DMA_Cmd(DMA1_Channel1, ENABLE); 
+    DMA_Cmd(DMA1_Channel1, ENABLE); 
 	ADC_SoftwareStartConvCmd(ADC1, ENABLE);
     while(DMA_GetFlagStatus(DMA1,DMA1_FLAG_TC1) == RESET) /* Wait until USART2 TX DMA1 Transfer Complete */
     {
 
     }
-	for(i = 0; i < Num; i++){
+
+	for(i = 0; i < 1024; i++){
 
 		printf("%d\r\n",TxBuf[i]);
 
         Delay_Ms(10);
     }
-	while (1);
-		
+	while (1)
+		;
 }

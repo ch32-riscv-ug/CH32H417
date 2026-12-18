@@ -1,6 +1,6 @@
 ; include file for PIOC/eMCU, V1.0
 ; by W.ch @2022.08
-; https://wch.cn  https://winchiphead.com
+; http://wch.cn  http://winchiphead.com
 ;
 
 ; define SFR register

@@ -1,6 +1,5 @@
 {
 	"version": "1.0",
-	"hasAllParsed": true,
 	"isNormalMRSProject": true,
 	"basic": {
 		"chipInfo": {
@@ -13,8 +12,6 @@
 			"artifactType": "executable",
 			"link": "WCH-Link",
 			"peripheral_version": "1.4",
-			"externalFlashSupport": false,
-			"UIConfigSupport": false,
 			"calibrateSupport": false,
 			"calibrateCommand": ""
 		},
@@ -108,7 +105,6 @@
 					"code_generation_without_hardware_floating": false,
 					"use_pipelines": false,
 					"show_caret_indicating_the_column": false,
-					"calling_convention_variant": false,
 					"other_optimization_flags": ""
 				},
 				"warnings": {
@@ -133,7 +129,7 @@
 				},
 				"debugging": {
 					"debug_level": "default",
-					"debug_format": "dwarf4",
+					"debug_format": "default",
 					"generate_prof_information": false,
 					"generate_gprof_information": false,
 					"other_debugging_flags": ""
@@ -312,8 +308,7 @@
 					}
 				},
 				"archiver": {
-					"archiver_flags": "-r",
-					"libOutputPrefix": "lib"
+					"archiver_flags": "-r"
 				},
 				"createFlash": {
 					"enabled": true,
@@ -321,7 +316,6 @@
 					"copy_only_section_text": false,
 					"copy_only_section_data": false,
 					"copy_only_sections": [],
-					"create_algorithm_file": false,
 					"other_flags": ""
 				},
 				"createList": {
@@ -355,7 +349,6 @@
 					"extra_compressed_extension": true,
 					"bit_extension": true,
 					"multiplication_subset_of_the_M_extension": false,
-					"vector_cryptography_extensions": "",
 					"integer_ABI": "ilp32",
 					"floating_point_ABI": "none",
 					"tuning": "default",
@@ -365,7 +358,7 @@
 					"save_restore": true,
 					"other_target_flags": ""
 				},
-				"component_toolchain": "${WCH:Toolchain:GCC15}",
+				"component_toolchain": "${WCH:Toolchain:GCC12}",
 				"name": "obj"
 			}
 		]
@@ -384,8 +377,6 @@
 		"disablepowerout": true,
 		"clearcodeflash": true,
 		"disablecodeprotect": false,
-		"flashType": "",
-		"asmFile_path": "",
 		"exepath": "",
 		"exearguments": ""
 	},
@@ -399,14 +390,14 @@
 			"configOptions": [
 				"-f \"${WCH:OpenOCD:default}/bin/wch-dual-core.cfg\" -c page_erase"
 			],
-			"host": "127.0.0.1",
+			"host": "localhost",
 			"port": 3333,
 			"skipDownloadBeforeDebug": false,
 			"enablePageEraser": true,
 			"enableNoZeroWaitingAreaFlash": false
 		},
 		"gdbCfg": {
-			"executable": "${WCH:Toolchain:GCC15}",
+			"executable": "${WCH:Toolchain:GCC12}",
 			"options": [],
 			"commands": [
 				"set mem inaccessible-by-default off",

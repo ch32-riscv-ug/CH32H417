@@ -2,7 +2,7 @@
 	"kernelName": "V3F",
 	"isMaster": true,
 	"debugOptions": {
-		"dualCoreDebug": false,
+		"dualCoreDebug": true,
 		"slaveGDBPort": 3334,
 		"masterGDBPort": 3333
 	},
@@ -18,8 +18,7 @@
 				}
 			]
 		},
-		"downloadMerged": false,
-		"loadMergedBeforeDebug": true,
-		"retainOffsetData": false
+		"downloadMerged": true,
+		"loadMergedBeforeDebug": true
 	}
 }

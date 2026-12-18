@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2026/01/15
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -10,7 +10,7 @@
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
 #include "hardware.h"
-#include <string.h>
+
 #include "eth_driver.h"
 
 extern uint8_t volatile LinkSta; //0: No valid link established   1:Valid link establishe
@@ -75,7 +75,7 @@ void TIM2_Init(void)
 
 	RCC_HB1PeriphClockCmd(RCC_HB1Periph_TIM2, ENABLE);
 
-    TIM_TimeBaseStructure.TIM_Period = HCLKClock / 1000000;
+    TIM_TimeBaseStructure.TIM_Period = SystemCoreClock / 1000000;
     TIM_TimeBaseStructure.TIM_Prescaler = WCHNETTIMERPERIOD * 1000 - 1;
     TIM_TimeBaseStructure.TIM_ClockDivision = 0;
     TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;
@@ -98,30 +98,25 @@ void Hardware(void)
 {
     u8 i;
 	uint32_t PktCnt = 0;
-
     printf("MAC RAW Test\r\n");
-    printf("SystemClk:%lu\r\n", (unsigned long)SystemCoreClock);
-    printf("ChipID:%08lx\r\n", (unsigned long)DBGMCU_GetCHIPID());
+    printf("SystemClk:%d\r\n", SystemCoreClock);
+    printf("ChipID:%08x\r\n", DBGMCU_GetCHIPID());
     WCHNET_GetMacAddr(MACAddr);                                 //get the chip MAC address
     printf("mac addr:");
     for(i = 0; i < 6; i++)
-        printf("%x ", (unsigned)MACAddr[i]);
-    printf("\r\n");
-    TIM2_Init();
-    ETH_Init(MACAddr);
-    /* change source MAC address */
-    memcpy(&ARPPackage[6], MACAddr, 6);
-    memcpy(&ARPPackage[22], MACAddr, 6);
-
-    while(1)
-    {
-        WCHNET_MainTask();
+        printf("%x ", MACAddr[i]);
+    printf("\n");
+	TIM2_Init();
+	ETH_Init(MACAddr);
+	while(1)
+	{
+		WCHNET_MainTask();
         if(LinkSta)
         {
             MACRAW_Tx(ARPPackage, sizeof(ARPPackage));
             if(++PktCnt % 100 == 0)
-                printf("PktCnt:%lu\r\n",(unsigned long)PktCnt);
+                printf("PktCnt:%d\r\n",PktCnt);
             Delay_Ms(100);
         }
-    }
+	}
 }

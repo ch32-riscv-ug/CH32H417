@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/12/05
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -186,8 +186,6 @@ void Hardware(void)
         ;
 }
 
-#if Func_Run_V3F
-
 /*********************************************************************
  * @fn      I2C2_ER_IRQHandler
  *
@@ -206,5 +204,3 @@ void I2C2_ER_IRQHandler(void)
         I2C_ClearITPendingBit(I2C2, I2C_IT_PECERR);
     }
 }
-
-#endif

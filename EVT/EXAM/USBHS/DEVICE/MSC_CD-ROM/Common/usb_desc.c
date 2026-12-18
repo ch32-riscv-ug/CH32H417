@@ -32,7 +32,7 @@ const uint8_t  MyDevDescr[ ] =
     0x01,                                                                        // bNumConfigurations 1
 };
 
-/* USBConfiguration descriptor (high speed) */
+/* USB≈‰÷√√Ë ˆ∑˚(∏ﬂÀŸ) */
 const uint8_t  MyCfgDescr_HS[ ] =
 {
     /* Configuration Descriptor */

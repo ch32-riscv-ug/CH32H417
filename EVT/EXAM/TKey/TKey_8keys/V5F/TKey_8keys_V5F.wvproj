@@ -140,7 +140,7 @@
 				},
 				"debugging": {
 					"debug_level": "default",
-					"debug_format": "dwarf4",
+					"debug_format": "default",
 					"generate_prof_information": false,
 					"generate_gprof_information": false,
 					"other_debugging_flags": ""
@@ -372,7 +372,7 @@
 					"save_restore": true,
 					"other_target_flags": ""
 				},
-				"component_toolchain": "${WCH:Toolchain:GCC15}",
+				"component_toolchain": "${WCH:Toolchain:GCC12}",
 				"name": "obj",
 				"configVariables": []
 			}
@@ -412,7 +412,7 @@
 			"enableNoZeroWaitingAreaFlash": false
 		},
 		"gdbCfg": {
-			"executable": "${WCH:Toolchain:GCC15}",
+			"executable": "${WCH:Toolchain:GCC12}",
 			"options": [],
 			"commands": [
 				"set mem inaccessible-by-default off",

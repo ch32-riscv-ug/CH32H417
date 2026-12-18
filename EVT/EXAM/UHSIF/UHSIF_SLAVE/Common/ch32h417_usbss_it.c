@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_it.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/09/09
+* Version            : V1.0.0
+* Date               : 2025/05/23
 * Description        : USBSS functions Interrupt Service Routines.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -65,14 +65,9 @@ void USBSS_LINK_IRQHandler( void )
  */
 uint8_t USBSS_Endp_Clear_Frature( uint8_t dir_endp )         
 {
-    if(( dir_endp & DEF_UEP_MASK ) > DEF_UEP15 )
+    if(( dir_endp & DEF_UEP_NUM ) > DEF_UEP15 )
     {
         return 0xff;
-    }
-
-    if(( dir_endp & DEF_UEP_MASK ) == DEF_UEP0 )
-    {
-        return 0x00;
     }
     if(( dir_endp & DEF_UEP_IN ))
     {
@@ -83,12 +78,7 @@ uint8_t USBSS_Endp_Clear_Frature( uint8_t dir_endp )
     {
         USBSS_EP_RX_TypeDef* endp = (USBSS_EP_RX_TypeDef*)( &USBSSD->EP1_RX + ( dir_endp - 1 ) * 2 );
         endp->UEP_RX_CR |= USBSS_EP_RX_CLR | USBSS_EP_RX_CHAIN_CLR;
-
-        if(( dir_endp & DEF_UEP_MASK ) == DEF_UEP1 )
-        {
-            endp->UEP_RX_DMA = (uint32_t)USBSS_EP1_Rx_Buf;
-            endp->UEP_RX_CHAIN_MAX_NUMP = DEF_ENDP1_OUT_BURST_LEVEL;
-        }
+        endp->UEP_RX_CHAIN_MAX_NUMP = DEF_ENDP1_OUT_BURST_LEVEL;
     }
     return 0x00;
 }
@@ -102,14 +92,9 @@ uint8_t USBSS_Endp_Clear_Frature( uint8_t dir_endp )
  */
 uint8_t USBSS_Endp_Set_Frature( uint8_t dir_endp )         
 {
-    if(( dir_endp & DEF_UEP_MASK ) > DEF_UEP15 )
+    if(( dir_endp & DEF_UEP_NUM ) > DEF_UEP15 )
     {
         return 0xff;
-    }
-
-    if(( dir_endp & DEF_UEP_MASK ) == DEF_UEP0 )
-    {
-        return 0x00;
     }
     if(( dir_endp & DEF_UEP_IN ))
     {
@@ -133,11 +118,11 @@ uint8_t USBSS_Endp_Set_Frature( uint8_t dir_endp )
  */
 uint8_t USBSS_Get_Endp_Status( uint8_t dir_endp )         
 {
-    if(( dir_endp & DEF_UEP_MASK ) > DEF_UEP15 )
+    if(( dir_endp & DEF_UEP_NUM ) > DEF_UEP15 )
     {
         return 0xff;
     }
-    if(( dir_endp & DEF_UEP_MASK ) == DEF_UEP0 )
+    if(( dir_endp & DEF_UEP_NUM ) == DEF_UEP0 )
     {
         return 0x00;
     }
@@ -427,10 +412,6 @@ void USBSS_IRQHandler( void )
                             /* Set end-points status stall */
                             USBSS_Endp_Set_Frature((uint8_t)(USBSS_SetupReqIndex & 0xFF ));
                         }
-                        else
-                        {
-                            errflag = 0xFF;
-                        }
                     }
 
                     break;
@@ -603,7 +584,7 @@ void USBSS_IRQHandler( void )
                         {
                             if( UHSIF_RD_Pack[ UHSIF_RD_COMM.deal ].len < DEF_BUFF_SIZE )
                             {
-                                /* Short packet handling */
+                                /* 短包处理 */
                                 while( cnt-- )
                                 {
                                     if( ( USBSSD->EP1_TX.UEP_TX_ST & USBSS_EP_TX_CHAIN_EN_MASK ) != USBSS_EP_TX_CHAIN_EN_MASK )
@@ -624,7 +605,7 @@ void USBSS_IRQHandler( void )
                             }
                             else 
                             {
-                                /* Long packet handling */ 
+                                /* 长包处理 */ 
                                 while( cnt-- )
                                 {
                                     if( ( USBSSD->EP1_TX.UEP_TX_ST & USBSS_EP_TX_CHAIN_EN_MASK ) != USBSS_EP_TX_CHAIN_EN_MASK )

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/10/16
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -168,7 +168,6 @@ void Hardware(void)
 		;
 }
 
-#if Func_Run_V3F
 
 void SPI2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
@@ -191,12 +190,7 @@ void SPI2_IRQHandler(void)
 	}
 
 #elif (SPI_MODE == SLAVE_MODE)
-	if( Rxval < Size )
-	{
-		RxData[Rxval++] = SPI_I2S_ReceiveData( SPI2 );
-	}
+	RxData[Rxval++] = SPI_I2S_ReceiveData( SPI2 );
 
 #endif
 }
-
-#endif

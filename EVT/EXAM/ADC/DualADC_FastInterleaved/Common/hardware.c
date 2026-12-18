@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.4
-* Date               : 2026/10/16
+* Version            : V1.0.1
+* Date               : 2025/09/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -10,7 +10,7 @@
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
 #include "hardware.h"
-vu16 Adc_Val[2];
+u16 Adc_Val[2];
 vu8 ADC_IT_Flag;
 
 void ADC1_2_IRQHandler(void)   __attribute__((interrupt("WCH-Interrupt-fast")));
@@ -29,7 +29,7 @@ void ADC_Function_Init(void)
 
 	RCC_HB2PeriphClockCmd(RCC_HB2Periph_ADC1|RCC_HB2Periph_ADC2|RCC_HB2Periph_GPIOA, ENABLE );
 	RCC_ADCCLKConfig(RCC_ADCCLKSource_HCLK);
-	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV2,RCC_HCLK_ADCPRE_DIV8);
+	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV4,RCC_HCLK_ADCPRE_DIV8);
 
     GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;
@@ -75,6 +75,8 @@ void ADC_Function_Init(void)
     ADC_StartCalibration(ADC2);
     while(ADC_GetCalibrationStatus(ADC2));
 
+    ADC_SoftwareStartConvCmd(ADC2, ENABLE);
+
 	NVIC_EnableIRQ(ADC1_2_IRQn);
 	NVIC_SetPriority(ADC1_2_IRQn,0);
 	ADC_ITConfig(ADC1, ADC_IT_EOC, ENABLE);
@@ -97,16 +99,9 @@ void Hardware(void)
 	{
         ADC_SoftwareStartConvCmd(ADC1, ENABLE);
         Delay_Ms(500);
-        if(ADC_IT_Flag == 1)
-        {
-			ADC_IT_Flag=0;
-            printf("\r\nADC2 ch1=%d\r\n",Adc_Val[1]);
-            printf("\r\nADC1 ch1=%d\r\n",Adc_Val[0]);
-        }
 	}
 }
 
-#if Func_Run_V3F
 /*********************************************************************
  * @fn      ADC1_2_IRQHandler
  *
@@ -121,9 +116,12 @@ void ADC1_2_IRQHandler()
 
         Adc_Val[0]=ADC1->RDATAR&0xffff;
         Adc_Val[1]=(ADC1->RDATAR>>16)&0xffff;
+    #if 1
+        printf("\r\nADC2 ch1=%d\r\n",Adc_Val[1]);
+        printf("\r\nADC1 ch1=%d\r\n",Adc_Val[0]);
+
+     #endif
 
     }
     ADC_ClearITPendingBit( ADC1, ADC_IT_EOC);
 }
-
-#endif

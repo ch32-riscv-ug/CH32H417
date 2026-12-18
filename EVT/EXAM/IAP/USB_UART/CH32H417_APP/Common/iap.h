@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
  * File Name          : iap.h
  * Author             : WCH
- * Version            : V1.0.2
- * Date               : 2026/10/16
+ * Version            : V1.0.1
+ * Date               : 2025/01/09
  * Description        : IAP
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -65,8 +65,9 @@ struct{
 
 } isp_cmd;
 
+typedef void (*iapfun)(void);
 
-extern u8 IAP_Deal_Buf[USBD_DATA_SIZE+4];
+extern u8 EP2_Rx_Buffer[USBD_DATA_SIZE+4];
 
 u8 RecData_Deal(void);
 u8 Jmp_APP_flag(void);

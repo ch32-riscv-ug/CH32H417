@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2026/10/16
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -11,7 +11,11 @@
 *******************************************************************************/
 #include "hardware.h"
 
+/* Global define */
+#define Num 7
 
+/* Global Variable */ 
+u16 DAC_Value[Num]={64,128,256,512,1024,2048,4095};  
 /*********************************************************************
  * @fn      Dac_Init
  *
@@ -77,13 +81,19 @@ void Timer4_Init(void)
  */
 void Hardware(void)
 {
-
-    printf("DualDAC_Triangle Test\r\n");
+     u8 i=0;
+    printf("Noise Wava Generation Test\r\n");
     Dac_Init();
     Timer4_Init();
 
     while(1)
     {
+        DAC->R12BDHR1=DAC_Value[i];
+        i++;
+
+        if(i>Num){
+          i=0;
+        }
 
         Delay_Ms(1000);
         printf("run\r\n");

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/10/15
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -40,8 +40,6 @@ u8 RTC_Get(void);
 u8 RTC_Get_Week(u16 year, u8 month, u8 day);
 u8 RTC_Set(u16 syear, u8 smon, u8 sday, u8 hour, u8 min, u8 sec);
 
-#if Func_Run_V3F
-
 void RTC_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
  * @fn      RTC_IRQHandler
@@ -65,7 +63,6 @@ void RTC_IRQHandler(void)
     RTC_ClearITPendingBit(RTC_IT_SEC | RTC_IT_OW);
     RTC_WaitForLastTask();
 }
-#endif
 
 /*********************************************************************
  * @fn      RTC_NVIC_Config
@@ -124,7 +121,7 @@ u8 RTC_Init(void)
     RCC_RTCCLKCmd(ENABLE);
     RTC_WaitForLastTask();
     RTC_WaitForSynchro();
-    //RTC_ITConfig(RTC_IT_ALR, ENABLE);
+    //		RTC_ITConfig(RTC_IT_ALR, ENABLE);
     RTC_ITConfig(RTC_IT_SEC, ENABLE);
     RTC_WaitForLastTask();
     RTC_EnterConfigMode();
@@ -345,6 +342,8 @@ u8 RTC_Get_Week(u16 year, u8 month, u8 day)
 }
 /*********************************************************************
  * @fn      Hardware
+ *
+ * @brief   Resets the CRC Data register (DR).
  *
  * @return  none
  */

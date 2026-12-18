@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/15
+* Version            : V1.0.1
+* Date               : 2025/09/02
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -112,7 +112,6 @@ void Hardware(void)
 }
 
 #if(Enter_MODE == Enter_WFI)
-#if Func_Run_V3F
 void EXTI7_0_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
  * @fn      EXTI7_0_IRQHandler
@@ -125,12 +124,12 @@ void EXTI7_0_IRQHandler(void)
 {
   if(EXTI_GetITStatus(EXTI_Line1)!=RESET)
   {
+    printf("V3F EXTI0 Wake_up\r\n");
     EXTI_ClearITPendingBit(EXTI_Line1); /* Clear Flag */
   }
 } 
-#endif
 
-#if Func_Run_V5F
+
 void EXTI15_8_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
  * @fn      EXTI15_8_IRQHandler
@@ -147,6 +146,4 @@ void EXTI15_8_IRQHandler(void)
     EXTI_ClearITPendingBit(EXTI_Line11); /* Clear Flag */
   }
 } 
-#endif
-
 #endif

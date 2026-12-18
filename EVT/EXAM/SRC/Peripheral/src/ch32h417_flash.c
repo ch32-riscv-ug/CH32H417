@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417_flash.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/19
+* Version            : V1.0.1
+* Date               : 2025/09/18
 * Description        : This file provides all the FLASH firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -872,27 +872,6 @@ void FLASH_LP_Cmd(FunctionalState NewState)
 }
 
 /*********************************************************************
- * @fn      FLASH_Continue_Mode
- *
- * @brief   Read FLASH Continue Mode
- *
- * @param   Newstate - new state of the ReadOut Protection(ENABLE or DISABLE).
- *
- * @return  none
- */
-void FLASH_Continue_Mode(FunctionalState NewState)
-{
-    if(NewState)
-    {
-        FLASH->ACTLR |= FLASH_ACTLR_RD_MD;
-    }
-    else
-    {
-        FLASH->ACTLR &= ~FLASH_ACTLR_RD_MD;
-    }
-}
-
-/*********************************************************************
  * @fn      SystemReset_StartMode
  *
  * @brief   Start mode after system reset.
@@ -991,7 +970,6 @@ static void ROM_ERASE(uint32_t StartAddr, uint32_t Cnt, uint32_t Erase_Size)
  *          Length - Erases Flash start Length.
  *        If the flash is Dual flash mode - (StartAddr%(8KB) == 0).
  *        If the flash is single flash mode - (StartAddr%(4KB) == 0).
- *        Recommended for FLASH erasing.
  *
  * @return  FLASH Status - The returned value can be: FLASH_ADR_RANGE_ERROR,
  *        FLASH_ALIGN_ERROR, FLASH_OP_RANGE_ERROR or FLASH_COMPLETE.
@@ -1008,7 +986,7 @@ FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
             return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Dual - StartAddr))
+        if((StartAddr + Length) > ValidAddrEnd_Dual)
         {
             return FLASH_OP_RANGE_ERROR;
         }
@@ -1092,7 +1070,7 @@ FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
             return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Signal - StartAddr))
+        if((StartAddr + Length) > ValidAddrEnd_Signal)
         {
             return FLASH_OP_RANGE_ERROR;
         }
@@ -1166,7 +1144,7 @@ FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
 
         if(Length1)//back
         {
-            ROM_ERASE(Addr1, (Length1 >> 12), Size_4KB);
+            ROM_ERASE(Addr1, (Length1 >> 1), Size_4KB);
         }
     }
 
@@ -1183,8 +1161,8 @@ FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
  *
  * @param   StartAddr - Writes Flash start address(StartAddr%256 == 0).
  *          Length - Writes Flash start Length(Length%256 == 0).
+ *
  *          pbuf - Writes Flash value buffer.
- *          Recommended for FLASH programming.
  *
  * @return  FLASH Status - The returned value can be: FLASH_ADR_RANGE_ERROR,
  *        FLASH_ALIGN_ERROR, FLASH_OP_RANGE_ERROR or FLASH_COMPLETE.
@@ -1203,7 +1181,7 @@ FLASH_Status FLASH_ROM_WRITE(uint32_t StartAddr, uint32_t *pbuf, uint32_t Length
         return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Dual - StartAddr))
+        if((StartAddr + Length) > ValidAddrEnd_Dual)
         {
         return FLASH_OP_RANGE_ERROR;
         }
@@ -1215,7 +1193,7 @@ FLASH_Status FLASH_ROM_WRITE(uint32_t StartAddr, uint32_t *pbuf, uint32_t Length
         return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Signal - StartAddr))
+        if((StartAddr + Length) > ValidAddrEnd_Signal)
         {
         return FLASH_OP_RANGE_ERROR;
         }

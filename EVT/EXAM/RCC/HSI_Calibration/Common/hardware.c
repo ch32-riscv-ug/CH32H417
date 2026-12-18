@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/15
+* Version            : V1.0.1
+* Date               : 2025/07/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -19,8 +19,6 @@
 volatile uint8_t SampleFlag = 0;
 volatile uint32_t rtc_cnt = 0;
 
-#if Func_Run_V3F
-
 void TIM1_UP_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void TIM1_UP_IRQHandler()
 {
@@ -29,8 +27,6 @@ void TIM1_UP_IRQHandler()
     RTC_SetCounter(0);
     TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 }
-
-#endif
 
 /*********************************************************************
  * @fn      RTC_Init
@@ -183,24 +179,10 @@ void Hardware(void)
             while (!SampleFlag);
             Adjust_val = last_Adjust_val;
             Meas_Freq = last_Meas_Freq;
-
-            if (HSI_VALUE > last_Meas_Freq)
-            {
-                last_Adjust_val++;   
-            } else 
-            {
-                last_Adjust_val--;   
-            }
-
-            if (last_Adjust_val < 0)  last_Adjust_val = 0;
-            if (last_Adjust_val > 31) last_Adjust_val = 31;
-
+            last_Adjust_val - Adjust_val < 0 ? (last_Adjust_val -= 1) : (last_Adjust_val += 1);
             RCC_AdjustHSICalibrationValue(last_Adjust_val);
-
-            SampleFlag = 0;
-            while (!SampleFlag);
-            last_Meas_Freq = (uint32_t)((float)HSI_VALUE * (float)(HSE_VALUE / 128 / 10) / (float)rtc_cnt);
-
+            Delay_Ms(100);
+            last_Meas_Freq = (uint32_t)((float)HSI_VALUE * (float)(HSE_VALUE / 512 / 10) / (float)rtc_cnt);
         }
     }
 

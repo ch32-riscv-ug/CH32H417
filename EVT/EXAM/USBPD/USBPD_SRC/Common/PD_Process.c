@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : PD_process.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/14
+* Version            : V1.0.1
+* Date               : 2025/03/06
 * Description        : This file provides all the PD firmware functions.
 *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -24,7 +24,7 @@ UINT8 PD_Ack_Buf[ 2 ];                                                          
 
 UINT8  Tmr_Ms_Cnt_Last;                                                         /* System timer millisecond timing final value */
 UINT8  Tmr_Ms_Dlt;                                                              /* System timer millisecond timing this interval value */
-PD_CONTROL PD_Ctl={0};                                                              /* PD Control Related Structures */
+PD_CONTROL PD_Ctl;                                                              /* PD Control Related Structures */
 UINT8  Adapter_SrcCap[ 30 ];                                                    /* Contents of the SrcCap message for the adapter */
 
 UINT8  PDO_Len;
@@ -52,8 +52,6 @@ UINT8 Status_Ext_Tab[ 8 ] =
     0X06, 0X80, 0X16, 0X00,
     0X00, 0X00, 0X00, 0X00,
 };
-
-#if Func_Run_V3F
 
 /*********************************************************************
  * @fn      USBPD_IRQHandler
@@ -98,10 +96,10 @@ void USBPD_IRQHandler(void)
     {
         USBPD->STATUS |= IF_RX_RESET;
         PD_SINK_Init( );
+        printf("IF_RX_RESET\r\n");
     }
 }
 
-#endif
 /*********************************************************************
  * @fn      PD_Rx_Mode
  *
@@ -200,7 +198,7 @@ void PD_Init( void )
     USBPD->CONFIG = PD_DMA_EN;
     USBPD->STATUS = BUF_ERR | IF_RX_BIT | IF_RX_BYTE | IF_RX_ACT | IF_RX_RESET | IF_TX_END;
     /* Initialize all variables */
-    memset( &PD_Ctl, 0x00, sizeof( PD_Ctl ) );
+    memset( &PD_Ctl.PD_State, 0x00, sizeof( PD_CONTROL ) );
     Adapter_SrcCap[ 0 ] = 1;
     memcpy( &Adapter_SrcCap[ 1 ], SrcCap_5V3A_Tab, 4 );
     PD_PHY_Reset( );
@@ -327,9 +325,9 @@ UINT8 PD_Detect( void )
         }
         else
         {
-            if ((((cmp_cc1 & bCC_CMP_66) == bCC_CMP_66) && ((cmp_cc1 & bCC_CMP_220) == 0x00)) == 1)
+            if ((((cmp_cc1 & bCC_CMP_66) == bCC_CMP_66) & ((cmp_cc1 & bCC_CMP_220) == 0x00)) == 1)
             {
-                if ((((cmp_cc2 & bCC_CMP_22) == bCC_CMP_22) && ((cmp_cc2 & bCC_CMP_66) == 0x00)) == 1)
+                if ((((cmp_cc2 & bCC_CMP_22) == bCC_CMP_22) & ((cmp_cc2 & bCC_CMP_66) == 0x00)) == 1)
                 {
                   ret = 1;
                 }
@@ -339,7 +337,7 @@ UINT8 PD_Detect( void )
                 }
             }
 
-            if ((((cmp_cc2 & bCC_CMP_66) == bCC_CMP_66) && ((cmp_cc2 & bCC_CMP_220) == 0x00)) == 1)
+            if ((((cmp_cc2 & bCC_CMP_66) == bCC_CMP_66) & ((cmp_cc2 & bCC_CMP_220) == 0x00)) == 1)
             {
                 if(ret)
                 {

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main_v3f.c
  * Author             : WCH
- * Version            : V1.0.2
- * Date               : 2026/04/08
+ * Version            : V1.0.0
+ * Date               : 2025/03/01
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -40,7 +40,14 @@ int main(void)
 	SystemInit();
 	SystemAndCoreClockUpdate();
 	Delay_Init();
+		Delay_Ms(100);
+	RCC_HB2PeriphClockCmd(RCC_HB2Periph_AFIO, ENABLE);   
+	GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
 	USART_Printf_Init(115200);
+	Delay_Ms(1000);
+
+	RCC_HB2PeriphClockCmd(RCC_HB2Periph_AFIO, ENABLE);   
+	GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
 	printf("SystemClk:%d\r\n", SystemClock);
 	printf("V3F SystemCoreClk:%d\r\n", SystemCoreClock);
 	Delay_Ms(500);
@@ -58,9 +65,7 @@ int main(void)
 	Hardware();
 
 #elif (Run_Core == Run_Core_V5F)
-	NVIC_WakeUp_V5F(Core_V5F_StartAddr);//wake up V5
-	PWR_EnterSTOPMode(PWR_Regulator_ON, PWR_STOPEntry_WFE);
-	printf("V3F wake up\r\n");
+
 #endif
 
 	

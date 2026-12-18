@@ -1,20 +1,14 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2026/01/15
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
 * Attention: This software (modified or not) and binary are used for 
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
-/*
- *@Note
-DHCP example, demonstrating that DHCP automatically obtains an IP address.
-For details on the selection of engineering chips,
-please refer to the "CH32V30x Evaluation Board Manual" under the CH32V307EVT\EVT\PUB folder.
-*/
 #include "string.h"
 #include "eth_driver.h"
 
@@ -59,7 +53,7 @@ void TIM2_Init(void)
 
     RCC_HB1PeriphClockCmd(RCC_HB1Periph_TIM2, ENABLE );
 
-    TIM_TimeBaseStructure.TIM_Period = HCLKClock / 1000000;
+    TIM_TimeBaseStructure.TIM_Period = SystemCoreClock / 1000000;
     TIM_TimeBaseStructure.TIM_Prescaler = WCHNETTIMERPERIOD * 1000 - 1;
     TIM_TimeBaseStructure.TIM_ClockDivision = 0;
     TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;
@@ -90,11 +84,8 @@ void WCHNET_CreateTcpSocket(void)
     TmpSocketInf.ProtoType = PROTO_TYPE_TCP;
     TmpSocketInf.RecvBufLen = RECE_BUF_LEN;
     i = WCHNET_SocketCreat(&SocketId, &TmpSocketInf);
-    mStopIfError(i);
-    if (i != WCHNET_ERR_SUCCESS) {
-        return;
-    }
     printf("SocketId %d\r\n", SocketId);
+    mStopIfError(i);
     i = WCHNET_SocketConnect(SocketId);                        //make a TCP connection
     mStopIfError(i);
 }
@@ -127,10 +118,9 @@ void WCHNET_DataLoopback(u8 id)
     }
 #else
     u32 len, totallen;
-    u8 *p = MyBuf, TransCnt = 255;
+    u8 *p = MyBuf;
 
     len = WCHNET_SocketRecvLen(id, NULL);                                //query length
-    printf("Receive Len = %lu\r\n", (unsigned long) len);
     totallen = len;
     WCHNET_SocketRecv(id, MyBuf, &len);                                  //Read the data of the receive buffer into MyBuf
     while(1){
@@ -138,8 +128,7 @@ void WCHNET_DataLoopback(u8 id)
         WCHNET_SocketSend(id, p, &len);                                  //Send the data
         totallen -= len;                                                 //Subtract the sent length from the total length
         p += len;                                                        //offset buffer pointer
-        if( !--TransCnt )  break;                                        //Timeout exit
-        if(totallen) continue;                                           //If the data is not sent, continue to send
+        if(totallen)continue;                                            //If the data is not sent, continue to send
         break;                                                           //After sending, exit
     }
 #endif
@@ -169,9 +158,6 @@ void WCHNET_HandleSockInt(u8 socketid, u8 intstat)
     if (intstat & SINT_STAT_DISCONNECT)                         //disconnect
     {
         printf("TCP Disconnect\r\n");
-        /* The stack has already released the socket, so re-establishing the
-         * connection only needs a new socket, there is nothing to close. */
-        WCHNET_CreateTcpSocket();
     }
     if (intstat & SINT_STAT_TIM_OUT)                            //timeout disconnect
     {
@@ -237,11 +223,6 @@ u8 WCHNET_DHCPCallBack(u8 status, void *arg)
     if(!status)
     {
         p = arg;
-        if (p == NULL)
-        {
-            printf("DHCP Success but arg is NULL\r\n");
-            return NoREADY;
-        }
         printf("DHCP Success\r\n");
         /*If the obtained IP is the same as the last IP, exit this function.*/
         if(!memcmp(IPAddr, p ,sizeof(IPAddr)))
@@ -289,28 +270,23 @@ void Hardware(void)
 {
     u8 i;
     printf("DHCP Test\r\n"); 
-    printf("SystemClk:%lu\r\n", (unsigned long)SystemCoreClock);
-    printf("net version:%x\r\n",(unsigned)WCHNET_GetVer());
+    printf("SystemClk:%d\r\n", SystemCoreClock);
+    printf("net version:%x\n", WCHNET_GetVer());
     if (WCHNET_LIB_VER != WCHNET_GetVer()) {
-        printf("version error.\r\n");
+        printf("version error.\n");
     }
     WCHNET_GetMacAddr(MACAddr);                                 //get the chip MAC address
     printf("mac addr:");
     for(i = 0; i < 6; i++)
-        printf("%x ", (unsigned)MACAddr[i]);
-    printf("\r\n");
+        printf("%x ", MACAddr[i]);
+    printf("\n");
     TIM2_Init();
     WCHNET_DHCPSetHostname("WCHNET");                                   //Configure DHCP host name
     i = ETH_LibInit(IPAddr,GWIPAddr,IPMask,MACAddr);                    //Ethernet library initialize
     mStopIfError(i);
-    if(i == WCHNET_ERR_SUCCESS) {
+    if(i == WCHNET_ERR_SUCCESS)
         printf("WCHNET_LibInit Success\r\n");
-    }
-    else {
-        printf("WCHNET_LibInit failed, halted\r\n");
-        while(1);
-    }
-    WCHNET_DHCPStart(WCHNET_DHCPCallBack);                                //Start DHCP
+    WCHNET_DHCPStart(WCHNET_DHCPCallBack);                              //Start DHCP
 
     while(1)
     {

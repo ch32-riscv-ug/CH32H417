@@ -8,18 +8,18 @@
 	},
 	"mate": "../V3F",
 	"mergedOptions": {
-		"enabled": true,
+		"enabled": false,
 		"mergedList": {
 			"name": "Merge.Bin",
 			"filledWith": "0xFF",
 			"files": [
 				{
-					"filePath": "../V3F/${ConfigName}/${DualCoreModuleName}_V3F.hex"
+					"filePath": "../V3F/${ConfigName}/${DualCoreModuleName}_V3F.hex",
+					"offset": ""
 				}
 			]
 		},
-		"downloadMerged": true,
-		"loadMergedBeforeDebug": true,
-		"retainOffsetData": false
+		"downloadMerged": false,
+		"loadMergedBeforeDebug": true
 	}
 }

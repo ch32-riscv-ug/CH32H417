@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/16
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -10,7 +10,7 @@
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
 #include "hardware.h"
-vu8  IntResponse=0 ;
+
 /*********************************************************************
  * @fn      ADC_Function_Init
  *
@@ -25,7 +25,7 @@ void ADC_Function_Init(void)
 
 	RCC_HB2PeriphClockCmd(RCC_HB2Periph_ADC1|RCC_HB2Periph_GPIOA, ENABLE );
 	RCC_ADCCLKConfig(RCC_ADCCLKSource_HCLK);
-	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV2,RCC_HCLK_ADCPRE_DIV8);
+	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV4,RCC_HCLK_ADCPRE_DIV8);
 
 
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1;
@@ -115,17 +115,10 @@ void Hardware(void)
 	{
 		ADC_val = Get_ADC_Val( ADC_Channel_1);
 		Delay_Ms(500);
-        if(IntResponse == 1)
-        {
-		    IntResponse=0;
-           printf( "Enter AnalogWatchdog Interrupt\r\n" );
-        }
 		printf( "%04d\r\n", ADC_val );
+		Delay_Ms(2);
 	}
 }
-
-#if Func_Run_V3F
-
 void ADC1_2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 
 /*********************************************************************
@@ -138,12 +131,9 @@ void ADC1_2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void ADC1_2_IRQHandler()
 {
     if(ADC_GetITStatus( ADC1, ADC_IT_AWD)){
-         IntResponse=1;
-     
+       printf( "Enter AnalogWatchdog Interrupt\r\n" );
     }
 
     ADC_ClearITPendingBit( ADC1, ADC_IT_AWD);
  
 }
-
-#endif

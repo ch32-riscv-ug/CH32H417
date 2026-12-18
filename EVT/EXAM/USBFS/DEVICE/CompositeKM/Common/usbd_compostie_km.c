@@ -259,7 +259,7 @@ void KB_Sleep_Wakeup_Cfg( void )
 {
     EXTI_InitTypeDef EXTI_InitStructure = { 0 };
 
-    /* Enable AFIO clock */
+    /* Enable GPIOB clock */
     RCC_HB2PeriphClockCmd( RCC_HB2Periph_AFIO, ENABLE );
 
     GPIO_EXTILineConfig( GPIO_PortSourceGPIOB, GPIO_PinSource11 );
@@ -350,7 +350,7 @@ void KB_Scan_Handle( void )
                 /* Determine that there is at least one key is pressed or released */
                 if( ( KB_Scan_Result & ( 1 << i ) ) != ( KB_Scan_Last_Result & ( 1 << i ) ) )
                 {
-                    if( ( KB_Scan_Result & ( 1 << i ) ) )           // Key release
+                    if( ( KB_Scan_Result & ( 1 << i ) ) )           // Key press
                     {
                         if( i == 11 )
                         {
@@ -399,15 +399,12 @@ void KB_Scan_Handle( void )
                         }
                         else
                         {
-                            memmove( &KB_Data_Pack[ j ], &KB_Data_Pack[ j + 1 ], ( 8 - j - 1 ) );
+                            memcpy( &KB_Data_Pack[ j ], &KB_Data_Pack[ j + 1 ], ( 8 - j - 1 ) );
                             KB_Data_Pack[ 7 ] = 0;
                         }
-                        if( key_cnt )
-                        {
-                            key_cnt--;
-                        }
+                        key_cnt--;
                     }
-                    else                                            // Key press
+                    else                                            // Key release
                     {
                         if( i == 11 )
                         {
@@ -531,7 +528,7 @@ void MS_Sleep_Wakeup_Cfg( void )
 {
     EXTI_InitTypeDef EXTI_InitStructure = { 0 };
 
-    /* Enable AFIO clock */
+    /* Enable GPIOC clock */
     RCC_HB2PeriphClockCmd( RCC_HB2Periph_AFIO, ENABLE );
 
     GPIO_EXTILineConfig( GPIO_PortSourceGPIOA, GPIO_PinSource4 );

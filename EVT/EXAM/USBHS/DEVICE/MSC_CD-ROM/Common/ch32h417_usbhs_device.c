@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : ch32h417_usbhs_device.c
  * Author             : WCH
- * Version            : V1.0.1
- * Date               : 2026/04/10
+ * Version            : V1.0.0
+ * Date               : 2025/05/26
  * Description        : This file provides all the USBHS firmware functions.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -111,9 +111,6 @@ void USBHS_Device_Endp_Init(void)
     USBHSD->UEP_TX_EN = USBHS_UEP0_T_EN | USBHS_UEP2_T_EN;
     USBHSD->UEP_RX_EN = USBHS_UEP0_R_EN | USBHS_UEP3_R_EN;
 
-    USBHSD->UEP_TX_TOG_AUTO = USBHS_UEP2_T_EN;
-    USBHSD->UEP_RX_TOG_AUTO = USBHS_UEP3_R_EN;
-
     USBHSD->UEP0_MAX_LEN = DEF_USBD_UEP0_SIZE;
     USBHSD->UEP2_MAX_LEN = DEF_USB_EP2_HS_SIZE;
     USBHSD->UEP3_MAX_LEN = DEF_USB_EP3_HS_SIZE;
@@ -221,7 +218,7 @@ void USBHS_IRQHandler(void)
             {
             case DEF_UEP0:
                 USBHSD->UEP0_RX_CTRL &= ~USBHS_UEP_R_DONE;
-                if((USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_SETUP_IS) && !(USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_DONE))
+                if(USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_SETUP_IS)
                 {
                     /* Store All Setup Values */
                     USBHS_SetupReqType = pUSBHS_SetupReqPak->bRequestType;
@@ -528,10 +525,6 @@ void USBHS_IRQHandler(void)
                                         break;
                                     }
                                 }
-                                else
-                                {
-                                    errflag = 0xFF;
-                                }
                             }
                             break;
 
@@ -656,6 +649,7 @@ void USBHS_IRQHandler(void)
                 if(USBHSD->UEP3_RX_CTRL & USBHS_UEP_R_TOG_MATCH)
                 {
                     len = (uint16_t)(USBHSD->UEP3_RX_LEN);
+                    USBHSD->UEP3_RX_CTRL ^= USBHS_UEP_R_TOG_DATA1;
                     USBHSD->UEP3_RX_CTRL = ((USBHSD->UEP3_RX_CTRL) & ~USBHS_UEP_R_RES_MASK) | USBHS_UEP_R_RES_NAK;
                     CDROM_Out_EP_Deal(CDROM_Out_Buf,len);
                     USBHSD->UEP3_RX_CTRL = ((USBHSD->UEP3_RX_CTRL) & ~USBHS_UEP_R_RES_MASK) | USBHS_UEP_R_RES_ACK;
@@ -723,6 +717,7 @@ void USBHS_IRQHandler(void)
             /* end-point 2 data in interrupt */
             case DEF_UEP2:
                 USBHSD->UEP2_TX_CTRL &= ~USBHS_UEP_T_DONE;
+                USBHSD->UEP2_TX_CTRL ^= USBHS_UEP_T_TOG_DATA1;
                 USBHSD->UEP2_TX_CTRL = (USBHSD->UEP2_TX_CTRL & ~USBHS_UEP_T_RES_MASK) | USBHS_UEP_T_RES_NAK;
                 CDROM_In_EP_Deal();
                 break;

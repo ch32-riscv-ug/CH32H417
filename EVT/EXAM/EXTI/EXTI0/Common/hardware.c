@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2026/10/15
+* Version            : V1.0.0
+* Date               : 2025/03/01
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -11,8 +11,6 @@
 *******************************************************************************/
 #include "hardware.h"
 
-
-#if Func_Run_V3F 
 
 void EXTI7_0_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
@@ -26,14 +24,13 @@ void EXTI7_0_IRQHandler(void)
 {
   if(EXTI_GetITStatus(EXTI_Line0)!=RESET)
   {
-#if 0
+#if 1
     printf("Run at EXTI\r\n");
+
 #endif
     EXTI_ClearITPendingBit(EXTI_Line0);     /* Clear Flag */
   }
 }
-
-#endif 
 
 /*********************************************************************
  * @fn      EXTI0_INT_INIT
@@ -53,7 +50,7 @@ void EXTI0_INT_INIT(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;
     GPIO_Init(GPIOB, &GPIO_InitStructure);
 
-    /* GPIOB ----> EXTI_Line0 */
+    /* GPIOA ----> EXTI_Line0 */
     GPIO_EXTILineConfig(GPIO_PortSourceGPIOB, GPIO_PinSource0);
     EXTI_InitStructure.EXTI_Line = EXTI_Line0;
     EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;

@@ -65,7 +65,9 @@ struct{
 
 } isp_cmd;
 
-extern u8 IAP_Deal_Buf[USBD_DATA_SIZE+4];
+typedef void (*iapfun)(void);
+
+extern u8 EP2_Rx_Buffer[USBD_DATA_SIZE+4];
 
 u8 RecData_Deal(void);
 u8 Jmp_APP_flag(void);

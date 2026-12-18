@@ -9,9 +9,6 @@
 * Attention: This software (modified or not) and binary are used for 
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
-#ifndef __SW_CDROM_H
-#define __SW_CDROM_H
-
 #include "stdio.h"
 #include "stdlib.h"
 
@@ -20,7 +17,7 @@
 #endif 
 
 /******************************************************************************/
-/* BulkOnly Mass Storage Class request */
+/* BulkOnly Mass Storage Class requst */
 #define CMD_CDROM_RESET                 0xFF
 #define CMD_CDROM_GET_MAX_LUN           0xFE
 
@@ -147,6 +144,4 @@ extern void CDROM_Down_OnePack( uint8_t *pbuf, uint16_t packlen );
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif

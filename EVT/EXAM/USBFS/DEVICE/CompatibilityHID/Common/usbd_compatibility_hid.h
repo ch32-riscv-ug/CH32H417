@@ -2,7 +2,7 @@
  * File Name  :usbd_compatibility_hid.h
  * Author     :OWNER
  * Version    : v0.01
- * Date       : 2022/07/08
+ * Date       : 2022Äê7ÔÂ8ÈÕ
  * Description:
 *******************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.

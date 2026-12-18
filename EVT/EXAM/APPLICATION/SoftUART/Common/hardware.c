@@ -45,7 +45,7 @@ void Hardware(void)
 
 	while(1)
 	{
-        if (SoftUARTFunc.ReceiveBytes(tmp, 0xff, sizeof(tmp)))
+        if (SoftUARTFunc.ReceiveBytes(tmp, 0xff))
             SoftUARTFunc.TransmitBytes(tmp, 4);
 	}
 }
