@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_usbss_device.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/10/23
+* Version            : V1.0.4
+* Date               : 2026/09/09
 * Description        : This file provides all the USBSS firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -15,6 +15,10 @@
 
 USBSS_Dev_Info_t USBSS_Dev_Info;
 volatile uint8_t  USB_Enum_Status = UNINIT;
+volatile uint32_t Chip = 0;
+
+/* 12-byte UVC payload header sent on EP1 before streaming starts */
+static uint8_t USBSS_EP1_Empty_Buf[12] __attribute__((aligned(4), section(".sram_buf")));
 
 /*********************************************************************
  * @fn      USBSS_RCC_Init
@@ -56,7 +60,7 @@ void USBSS_Device_Init( FunctionalState sta )
     if( sta )
     {
         USBSS_RCC_Init( ENABLE );
-        USBSS_CFG_MOD( );
+
         USBSSD->LINK_CFG = LINK_RX_EQ_EN | LINK_TX_DEEMPH_MASK | LINK_PHY_RESET;   
         USBSSD->LINK_CTRL = LINK_P2_MODE | LINK_GO_DISABLED;                        
         USBSSD->LINK_CFG = LINK_RX_EQ_EN | LINK_TX_DEEMPH_MASK | LINK_LTSSM_MODE | LINK_TOUT_MODE;
@@ -64,9 +68,18 @@ void USBSS_Device_Init( FunctionalState sta )
         USBSSD->LINK_CFG |= LINK_U1_PING_EN;
 #endif
         USBSSD->LINK_LPM_CR |= LINK_LPM_EN;                            
-        USBSSD->LINK_CFG |= LINK_RX_TERM_EN;                                     
+        USBSSD->LINK_CFG |= LINK_RX_TERM_EN;         
+
+        USBSSD->LINK_U1_EXIT_CFG |= USBSS_U1_EXIT_TIME;
+
         USBSSD->LINK_INT_CTRL =  LINK_IE_TX_LMP | LINK_IE_RX_LMP | LINK_IE_RX_LMP_TOUT | LINK_IE_STATE_CHG
                                     | LINK_IE_WARM_RST | LINK_IE_TERM_PRES;
+
+        if( Chip >= 3 )
+        {
+            USBSSD->LINK_INT_CTRL |= LINK_IE_RX_SET_FC;
+        }
+                
         USBSSD->LINK_CTRL = LINK_P2_MODE;
         USBSSD->LINK_U1_WKUP_TMR = 120;
         USBSSD->LINK_U1_WKUP_FILTER = 50;
@@ -75,7 +88,18 @@ void USBSS_Device_Init( FunctionalState sta )
         USBSSD->USB_CONTROL |= USBSS_FORCE_RST;
         USBSSD->USB_STATUS = USBSS_UIF_TRANSFER;
         USBSSD->USB_CONTROL = USBSS_UIE_TRANSFER | USBSS_UDIE_SETUP | USBSS_UDIE_STATUS | USBSS_DMA_EN | USBSS_SETUP_FLOW;
+#if ( DEF_FUN_IF_TEST_EN == 0x01 )    
+        USBSSD->LINK_CFG |= LINK_U1_ALLOW;
+        USBSSD->LINK_CFG |= LINK_U2_ALLOW;
+        USBSS_Dev_Info.u1_enable = ENABLE;
+        USBSS_Dev_Info.u2_enable = ENABLE;
+        USBSSD->LINK_CFG |= LINK_COMPLIANCE_EN;
+#endif
+        USBSS_CFG_MOD( );
         USBSS_Device_Endp_Init ( );
+        /* DVP keeps priority 0 so it can preempt the USB ISRs. */
+        NVIC_SetPriority( USBSS_IRQn, 0x20 );
+        NVIC_SetPriority( USBSS_LINK_IRQn, 0x20 );
         NVIC_EnableIRQ( USBSS_IRQn );
         NVIC_EnableIRQ( USBSS_LINK_IRQn );
     }
@@ -83,7 +107,7 @@ void USBSS_Device_Init( FunctionalState sta )
     {
         NVIC_DisableIRQ( USBSS_LINK_IRQn );
         NVIC_DisableIRQ( USBSS_IRQn );
-        USBSSD->USB_CONTROL = USBSS_FORCE_RST ;
+        USBSSD->USB_CONTROL = USBSS_FORCE_RST;
         USBSSD->LINK_CFG |= LINK_PHY_RESET | U3_LINK_RESET;
         Delay_Us( 100 );
         USBSSD->USB_CONTROL &= ~USBSS_FORCE_RST;
@@ -125,9 +149,11 @@ void USBSS_Device_Endp_Init( )
     USBSSD->UEP0_TX_DMA = (uint32_t)&USBSS_EP0_Buf;
     USBSSD->UEP0_RX_DMA = (uint32_t)&USBSS_EP0_Buf;
     
-    USBSSD->EP1_TX.UEP_TX_DMA = (uint32_t)&USBSS_EP1_Tx_Buf;
-    USBSSD->EP1_TX.UEP_TX_CHAIN_LEN = DEF_USB_EP1_SS_SIZE;
-    // USBSSD->EP1_TX.UEP_TX_CHAIN_EXP_NUMP = DEF_ENDP1_IN_BURST_LEVEL;
+    USBSS_EP1_Empty_Buf[0] = 12;
+    USBSS_EP1_Empty_Buf[1] = 0x80;                  /* EOH */
+    USBSSD->EP1_TX.UEP_TX_DMA = (uint32_t)&USBSS_EP1_Empty_Buf;
+    USBSSD->EP1_TX.UEP_TX_CHAIN_LEN = 12;
+    USBSSD->EP1_TX.UEP_TX_CHAIN_EXP_NUMP = 1;
 
     USBSSD->EP1_TX.UEP_TX_CFG |= USBSS_EP_TX_ISO_MODE;
 
@@ -218,9 +244,9 @@ void USB_Timer_Start( FunctionalState sta )
 }
 
 /*********************************************************************
- * @fn      TIM12_IRQHandler
+ * @fn      TIM4_IRQHandler
  *
- * @brief   This function handles TIM12 exception.
+ * @brief   This function handles TIM4 exception.
  *
  * @return  none
  */
@@ -276,6 +302,24 @@ void USBSS_LINK_Handle( USBSSH_TypeDef *USBSSHx )
 
     link_state = USBSSHx->LINK_STATUS & LINK_STATE_MASK;
     link_int = USBSSHx->LINK_INT_FLAG;
+
+    if( Chip >= 3 )
+    {
+        if( link_int & LINK_IF_RX_SET_FC )              
+        {   
+            USBSSHx->LINK_INT_FLAG = LINK_IF_RX_SET_FC;
+            if( USBSSHx->LINK_LMP_PORT_CAP & FORCE_PM )
+            {
+                USBSSHx->LINK_CFG |= LINK_U1_ALLOW;
+                USBSSHx->LINK_CFG |= LINK_U2_ALLOW;
+            }
+            else 
+            {
+                USBSSHx->LINK_CFG &= ~LINK_U1_ALLOW;
+                USBSSHx->LINK_CFG &= ~LINK_U2_ALLOW;
+            }
+        }
+    }
 
     if( link_int & LINK_IF_STATE_CHG )
     {
@@ -407,7 +451,7 @@ void USBSS_LINK_Handle( USBSSH_TypeDef *USBSSHx )
         }
         else                                                            // UPSTREAM
         {
-            if(( link_lpm_r_data0 & LMP_SUBTYPE_MASK ) == LMP_PORT_CFG )           // device RX PORT_CFG, return PORT_CFG_RES
+            if((( link_lpm_r_data0 & LMP_SUBTYPE_MASK ) == LMP_PORT_CFG ) && ( USBSSHx->LINK_LMP_PORT_CAP & LINK_LMP_RX_CAP_VLD ))           // device RX PORT_CFG, return PORT_CFG_RES
             {
                 USBSSHx->LINK_LMP_TX_DATA0 = LMP_LINK_SPEED | LMP_PORT_CFG_RES | LMP_HP;
                 USBSSHx->LINK_LMP_TX_DATA1 = 0x0;
@@ -424,19 +468,22 @@ void USBSS_LINK_Handle( USBSSH_TypeDef *USBSSHx )
             }
             else if( ( link_lpm_r_data0 & LMP_SUBTYPE_MASK ) == LMP_SET_LINK_FUNC )
             {
-                if( USBSSHx->LINK_LMP_RX_DATA0 & ( 0x02 << 9 ))
+                if( Chip < 3 )
                 {
-                    USBSSD->LINK_CFG |= LINK_U1_ALLOW;
-                    USBSSD->LINK_CFG |= LINK_U2_ALLOW;
-                    USBSS_Dev_Info.u1_enable = ENABLE;
-                    USBSS_Dev_Info.u2_enable = ENABLE;
-                }
-                else
-                {
-                    USBSSD->LINK_CFG &= ~LINK_U1_ALLOW;
-                    USBSSD->LINK_CFG &= ~LINK_U2_ALLOW;
-                    USBSS_Dev_Info.u1_enable = DISABLE;
-                    USBSS_Dev_Info.u2_enable = DISABLE;
+                    if( USBSSHx->LINK_LMP_RX_DATA0 & ( 0x02 << 9 ))
+                    {
+                        USBSSD->LINK_CFG |= LINK_U1_ALLOW;
+                        USBSSD->LINK_CFG |= LINK_U2_ALLOW;
+                        USBSS_Dev_Info.u1_enable = ENABLE;
+                        USBSS_Dev_Info.u2_enable = ENABLE;
+                    }
+                    else
+                    {
+                        USBSSD->LINK_CFG &= ~LINK_U1_ALLOW;
+                        USBSSD->LINK_CFG &= ~LINK_U2_ALLOW;
+                        USBSS_Dev_Info.u1_enable = DISABLE;
+                        USBSS_Dev_Info.u2_enable = DISABLE;
+                    }
                 }
             }
 
@@ -536,6 +583,7 @@ void USBSS_CFG_MOD( void )
     USBSS_PHY_Cfg( 0, 0x0D, 0x79AA );           
     USBSS_PHY_Cfg( 0, 0x15, 0x4430 );       
     USBSS_PHY_Cfg( 0, 0x13, 0x0010 );
+    USBSS_PHY_Cfg( 0, 0x11, 0x0501 );
 
     ( *((__IO uint32_t *)0x5003C018 )) = 0xB0054000;        
 }

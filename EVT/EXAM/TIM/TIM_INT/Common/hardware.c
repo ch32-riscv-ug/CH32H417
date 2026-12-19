@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/03/01
+* Version            : V1.0.2
+* Date               : 2026/10/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -20,6 +20,8 @@
 #define MODE MODE1
 //#define MODE MODE2
 
+#if Func_Run_V3F
+
 /*********************************************************************
  * @fn      TIM1_UP_IRQHandler
  *
@@ -33,10 +35,14 @@ void TIM1_UP_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM1, TIM_IT_Update)==SET)
     {
+        #if 0
         printf("--------updata\r\n");
+        #endif
     }
     TIM_ClearITPendingBit( TIM1, TIM_IT_Update );
 }
+
+#endif
 
 /*********************************************************************
  * @fn      TIM1_INT_Init
@@ -72,8 +78,6 @@ void TIM1_INT_Init( u16 arr, u16 psc)
 
 /*********************************************************************
  * @fn      Hardware
- *
- * TIM1_INT
  *
  * @return  none
  */

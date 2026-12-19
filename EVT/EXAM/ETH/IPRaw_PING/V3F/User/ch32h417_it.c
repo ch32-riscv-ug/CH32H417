@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_it.c
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/03/01
+* Version            : V1.0.1
+* Date               : 2026/03/25
 * Description        : Main Interrupt Service Routines.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -17,6 +17,7 @@ void HardFault_Handler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void TIM2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void ETH_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void EXTI15_8_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
+extern vu32 timeCnt;
 /*********************************************************************
  * @fn      NMI_Handler
  *
@@ -40,11 +41,7 @@ void NMI_Handler(void)
  */
 void HardFault_Handler(void)
 {
-  printf("HardFault_Handler\r\n");
 
-  printf("mepc  :%08x\r\n", __get_MEPC());
-  printf("mcause:%08x\r\n", __get_MCAUSE());
-  printf("mtval :%08x\r\n", __get_MTVAL());
   NVIC_SystemReset();
   while (1)
   {
@@ -60,6 +57,7 @@ void HardFault_Handler(void)
  */
 void TIM2_IRQHandler(void)
 {
+    timeCnt++;
     WCHNET_TimeIsr(WCHNETTIMERPERIOD);
     TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
 }
@@ -77,9 +75,9 @@ void ETH_IRQHandler(void)
 }
 
 /*********************************************************************
- * @fn      EXTI0_IRQHandler
+ * @fn      EXTI15_8_IRQHandler
  *
- * @brief   This function handles EXTI0 Handler.
+ * @brief   This function handles EXTI15_8 Handler.
  *
  * @return  none
  */

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/03/01
+* Version            : V1.0.2
+* Date               : 2026/10/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -15,6 +15,8 @@
 volatile int circle = 0, precircle = 0;
 volatile uint16_t precnt = 0;
 volatile uint32_t time = 0;
+
+#if Func_Run_V3F
 
 void TIM1_UP_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void TIM1_UP_IRQHandler(void)
@@ -35,6 +37,8 @@ void TIM1_UP_IRQHandler(void)
     }
     TIM_ClearITPendingBit(TIM1, TIM_IT_Update);
 }
+
+#endif
 
 /*********************************************************************
  * @fn TIM1_Encoder_Init
@@ -126,8 +130,6 @@ void TIM8_EncoderSignalGenerator_Init(void)
 
 /*********************************************************************
  * @fn      Hardware
- *
- * TIM1_INT
  *
  * @return  none
  */

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : SoftUART.c
  * Author             : WCH
- * Version            : V1.0.1
- * Date               : 2025/09/16
+ * Version            : V1.0.4
+ * Date               : 2026/10/14
  * Description        : Simulate UART with software
  *********************************************************************************
  * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -14,9 +14,9 @@
 static uint8_t ByteSize;
 
  vu8 RxBuffer[BUFFER_SIZE] = {0};
-static vu8 rec_stat = 0, rec_len = 0, ReciveCP = 0;
+static vu8 rec_stat = 0, ReciveCP = 0;
+static vu16 rec_len = 0;
 static vu32 rec_buff = 0;
-static vu16 recout = 0;
 
 SoftUARTHardware_t SoftUARTHardware;
 SoftUARTFunc_t SoftUARTFunc = {Init};
@@ -50,6 +50,8 @@ static u8 isOdd(u16 data)
 
     return CNT % 2;
 }
+
+#if Func_Run_V3F
 
 void TIM1_UP_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast"))); /* Interrupt handler function */
 /*********************************************************************
@@ -92,14 +94,14 @@ void TIM1_UP_IRQHandler(void)
                         if (isOdd(rec_buff))
                         {
                             RxBuffer[rec_len] = (rec_buff >> 1) & 0xff;
-                            rec_len = (rec_len + 1) % 127;
+                            rec_len = (rec_len + 1) % BUFFER_SIZE;
                         }
                         break;
                     case Even:
                         if (!isOdd(rec_buff))
                         {
                             RxBuffer[rec_len] = (rec_buff >> 1) & 0xff;
-                            rec_len = (rec_len + 1) % 127;
+                            rec_len = (rec_len + 1) % BUFFER_SIZE;
                         }
                         break;
 
@@ -163,6 +165,7 @@ void EXTI7_0_IRQHandler(void)
     }
 }
 
+#endif
 /*********************************************************************
  * @fn      RxInit
  *
@@ -202,7 +205,7 @@ static void RxInit(void)
     TIM_ITConfig(SoftUARTHardware.rxTIM, TIM_IT_Update, ENABLE);
     TIM_ARRPreloadConfig(SoftUARTHardware.rxTIM, ENABLE);
 
-    NVIC_SetPriority(TIM1_UP_IRQn,0<4);
+    NVIC_SetPriority(TIM1_UP_IRQn,1<<4);
     NVIC_EnableIRQ(TIM1_UP_IRQn);
 }
 
@@ -274,7 +277,7 @@ static void TxInit()
 static void TransmitBytes(vu8 *data, vu16 len)
 {
     u16 length = strnlen((u8 *)data, 127);
-    u16 *buffer = malloc(ByteSize);
+    u16 *buffer = malloc(ByteSize * sizeof(u16));
     if (buffer != NULL)
     {
         for (u16 i = 0; i < (len > 0 ? len : length); i++)
@@ -334,7 +337,7 @@ static void TransmitBytes(vu8 *data, vu16 len)
 
             for (u8 q = 0; q < SoftUARTPara.stopbits; q++)
             {
-                buffer[ByteSize - q] = 0x5;
+                buffer[ByteSize -1 - q] = 0x5;
             }
 
             SoftUARTHardware.txDMA->MADDR = (u32)buffer;
@@ -363,7 +366,7 @@ static void TransmitBytes(vu8 *data, vu16 len)
  * @return  0 - on unsuccess,
  *          other - return the received bytes quantity
  */
-static u8 ReceiveBytes(vu8 *data, u16 timeout)
+static u16 ReceiveBytes(vu8 *data, u16 timeout ,u16 maxlen)
 {
     while (ReciveCP == 0 && --timeout)
     {
@@ -374,14 +377,15 @@ static u8 ReceiveBytes(vu8 *data, u16 timeout)
         return 0;
     }
     else
-    {
-        recout = rec_len;
-        memcpy((u8 *)data, (u8 *)RxBuffer, rec_len);
-        memset((u8 *)RxBuffer, 0, rec_len + 1);
+    {   
+        __disable_irq();
+        u16 n = (rec_len > maxlen) ? maxlen : rec_len;
+        memcpy((u8 *)data, (u8 *)RxBuffer, n);
+        memset((u8 *)RxBuffer, 0, sizeof(RxBuffer));
         ReciveCP = 0;
         rec_len = 0;
-
-        return recout;
+        __enable_irq();
+        return n;
     }
 }
 #if !USER_SOFTUART_COSTOM
@@ -396,8 +400,8 @@ static u8 ReceiveBytes(vu8 *data, u16 timeout)
 void Init(void)
 {
     // Configure the RCC used
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA | RCC_PB2Periph_TIM1 | RCC_PB2Periph_AFIO | RCC_PB2Periph_GPIOD, ENABLE);
-    RCC_PB1PeriphClockCmd(RCC_PB1Periph_TIM2, ENABLE);
+    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOE | RCC_HB2Periph_TIM1 | RCC_HB2Periph_AFIO , ENABLE);
+    RCC_HB2PeriphClockCmd(RCC_HB2Periph_TIM8, ENABLE);
     RCC_HBPeriphClockCmd(RCC_HBPeriph_DMA1, ENABLE);
     // Select the peripheral used for the SoftUart
     SoftUARTHardware.rxTIM = DEFAULT_RXTIM;
@@ -427,6 +431,7 @@ void Init(void)
     // Periph initialize
     RxInit();
     TxInit();
+    DMA_MuxChannelConfig(DMA_MuxChannel2,36);  //DMA channel 2 to TIM8_UP
 }
 #else
 
@@ -443,7 +448,7 @@ void Init(void)
 void Init(u32 baudrate)
 {
     // Configure the RCC used
-    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOE | RCC_HB2Periph_TIM1 | RCC_HB2Periph_AFIO | RCC_HB2Periph_GPIOD, ENABLE);
+    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOE | RCC_HB2Periph_TIM1 | RCC_HB2Periph_AFIO , ENABLE);
     RCC_HB2PeriphClockCmd(RCC_HB2Periph_TIM8, ENABLE);
     RCC_HBPeriphClockCmd(RCC_HBPeriph_DMA1, ENABLE);
 

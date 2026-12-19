@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
  * File Name          : hardware.c
  * Author             : WCH
- * Version            : V1.0.2
- * Date               : 2025/10/20
+ * Version            : V1.0.4
+ * Date               : 2026/10/16
  * Description        : This document demonstrates how to implement inter - chip connection using CAN.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -254,6 +254,12 @@ uint8_t CAN_Send_Msg(CAN_TypeDef *CANx, uint32_t IdType, uint32_t Identifier, ui
     }
 
     mbox = CAN_Transmit(CANx, &CanTxStructure);
+    if (mbox == CAN_TxStatus_NoMailBox)
+    {
+        /* No free transmit mailbox: report failure instead of using an
+         * invalid mailbox number for CAN_TransmitStatus() (out-of-bounds). */
+        return 1;
+    }
     i = 0;
 
     while ((CAN_TransmitStatus(CANx, mbox) != CAN_TxStatus_Ok) && (i < 0xFFF))
@@ -460,7 +466,7 @@ void Hardware(void)
     CAN_InitSturcture.CAN_BS1 = CAN_BS1_6tq;
     CAN_InitSturcture.CAN_BS2 = CAN_BS2_5tq;
     CAN_InitSturcture.CAN_Prescaler = 16;
-    CAN_Mode_Init(CAN1, CANRXPinTable, CANTXPinTable, &CAN_InitSturcture);
+    CAN_Mode_Init(CAN1, CANRXPinTable+1, CANTXPinTable+1, &CAN_InitSturcture);
 #ifdef USE_INTERRUPT_TO_REC
     CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE);
     NVIC_EnableIRQ(CAN1_RX0_IRQn);

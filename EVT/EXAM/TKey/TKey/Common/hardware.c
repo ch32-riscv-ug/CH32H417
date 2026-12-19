@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/09/17
+* Version            : V1.0.3
+* Date               : 2026/10/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -25,7 +25,7 @@ void ADC_Function_Init(void)
 
 	RCC_HB2PeriphClockCmd(RCC_HB2Periph_ADC1|RCC_HB2Periph_GPIOA, ENABLE );
 	RCC_ADCCLKConfig(RCC_ADCCLKSource_HCLK);
-	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV4,RCC_HCLK_ADCPRE_DIV8);
+	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV2,RCC_HCLK_ADCPRE_DIV8);
 
 
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1;
@@ -86,7 +86,7 @@ u16 Touch_Key_Adc(u8 ch)
 /*********************************************************************
  * @fn      Hardware
  *
- * @brief   Resets the CRC Data register (DR).
+ * @brief   touchkey routines.
  *
  * @return  none
  */
@@ -97,7 +97,7 @@ void Hardware(void)
 	while(1)
 	{
         ADC_val = Touch_Key_Adc(ADC_Channel_1);
-        printf("TouckKey Value:%d\r\n", ADC_val);
+        printf("TouchKey Value:%d\r\n", ADC_val);
         Delay_Ms(100);
 	}
 }

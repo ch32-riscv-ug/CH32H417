@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/09/16
+* Version            : V1.0.4
+* Date               : 2026/10/16
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -10,8 +10,8 @@
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
 #include "hardware.h"
-u16 Adc_Val[4];
-u32 TxBuf[1];
+vu16 Adc_Val[4];
+vu32 TxBuf[1];
 /*********************************************************************
  * @fn      ADC_Function_Init
  *
@@ -26,7 +26,7 @@ void ADC_Function_Init(void)
 
 	RCC_HB2PeriphClockCmd(RCC_HB2Periph_ADC1|RCC_HB2Periph_ADC2|RCC_HB2Periph_GPIOA, ENABLE );
 	RCC_ADCCLKConfig(RCC_ADCCLKSource_HCLK);
-	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV4,RCC_HCLK_ADCPRE_DIV8);
+	RCC_ADCHCLKCLKAsSourceConfig(RCC_PPRE2_DIV2,RCC_HCLK_ADCPRE_DIV8);
 
 
 	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_2|GPIO_Pin_3;
@@ -135,6 +135,8 @@ void Hardware(void)
 	}
 }
 
+#if Func_Run_V3F
+
 void DMA1_Channel1_IRQHandler(void)   __attribute__((interrupt("WCH-Interrupt-fast")));
 /*********************************************************************
  * @fn      DMA1_Channel1_IRQHandler
@@ -158,3 +160,5 @@ void DMA1_Channel1_IRQHandler()
     }
 
 }
+
+#endif

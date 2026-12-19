@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main_v3f.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2025/03/01
+ * Version            : V1.0.3
+ * Date               : 2026/10/14
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -23,7 +23,7 @@
  *
  * There is no integrated 5.1K pull-down inside the chip,
  * CC_PD is only for status differentiation,
- * bit write 1 means SNK mode, write 0 means SCR mode
+ * bit write 1 means SNK mode, write 0 means SRC mode
  *
  * Modify "PDO_Request( PDO_INDEX_1 )" in pd process.c,to modify the request voltage.
  *
@@ -52,8 +52,6 @@ int main(void)
 	SystemAndCoreClockUpdate();
 	Delay_Init();
 	Delay_Ms(100);
-	RCC_HB2PeriphClockCmd(RCC_HB2Periph_AFIO, ENABLE);   
-	GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
 	USART_Printf_Init(115200);
 	Delay_Ms(1000);
 
@@ -76,7 +74,9 @@ int main(void)
 	Hardware();
 
 #elif (Run_Core == Run_Core_V5F)
-
+	NVIC_WakeUp_V5F(Core_V5F_StartAddr);//wake up V5
+	PWR_EnterSTOPMode(PWR_Regulator_ON, PWR_STOPEntry_WFE);
+	printf("V3F wake up\r\n");
 #endif
 
 	

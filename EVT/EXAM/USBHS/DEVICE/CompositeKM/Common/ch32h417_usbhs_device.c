@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : ch32h417_usbhs_device.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2024/07/31
+ * Version            : V1.0.1
+ * Date               : 2026/04/10
  * Description        : This file provides all the USBHS firmware functions.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -53,7 +53,7 @@ volatile uint8_t USBHS_HidIdle[2];
 volatile uint8_t USBHS_HidProtocol[2];
 
 /* Endpoint Buffer */
-__attribute__((aligned(4))) uint8_t USBHS_EP0_Buf[DEF_USBD_UEP0_SIZE];      // ep0(512)
+__attribute__((aligned(4))) uint8_t USBHS_EP0_Buf[DEF_USBD_UEP0_SIZE];      // ep0(64)
 __attribute__((aligned(4))) uint8_t USBHS_EP1_TX_Buf[DEF_USB_EP1_HS_SIZE];  // ep1_in(512)
 __attribute__((aligned(4))) uint8_t USBHS_EP2_TX_Buf[DEF_USB_EP2_HS_SIZE];  // ep2_in(512)
 
@@ -123,6 +123,9 @@ void USBHS_Device_Endp_Init(void)
 {
     USBHSD->UEP_TX_EN = USBHS_UEP0_T_EN | USBHS_UEP1_T_EN | USBHS_UEP2_T_EN;
     USBHSD->UEP_RX_EN = USBHS_UEP0_R_EN;
+
+    USBHSD->UEP_TX_TOG_AUTO = USBHS_UEP1_T_EN | USBHS_UEP2_T_EN;
+    USBHSD->UEP_RX_TOG_AUTO = 0;
 
     USBHSD->UEP0_MAX_LEN = DEF_USBD_UEP0_SIZE;
     USBHSD->UEP1_MAX_LEN = DEF_USB_EP1_HS_SIZE;
@@ -227,7 +230,7 @@ void USBHS_IRQHandler(void)
             {
             case DEF_UEP0:
                 USBHSD->UEP0_RX_CTRL &= ~USBHS_UEP_R_DONE;
-                if(USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_SETUP_IS)
+                if((USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_SETUP_IS) && !(USBHSD->UEP0_RX_CTRL & USBHS_UEP_R_DONE))
                 {
                     /* Store All Setup Values */
                     USBHS_SetupReqType = pUSBHS_SetupReqPak->bRequestType;
@@ -317,6 +320,10 @@ void USBHS_IRQHandler(void)
                                 errflag = 0xFF;
                                 break;
                             }
+                        }
+                        else
+                        {
+                            errflag = 0xFF;
                         }
                     }
                     else
@@ -561,6 +568,10 @@ void USBHS_IRQHandler(void)
                                         break;
                                     }
                                 }
+                                else
+                                {
+                                    errflag = 0xFF;
+                                }
                             }
                             break;
 
@@ -684,6 +695,10 @@ void USBHS_IRQHandler(void)
                                 break;
                             }
                         }
+                        else
+                        {
+                            errflag = 0xFF;
+                        }
                     }
                     else
                     {
@@ -754,14 +769,12 @@ void USBHS_IRQHandler(void)
             /* end-point 1 data in interrupt */
             case DEF_UEP1:
                 USBHSD->UEP1_TX_CTRL &= ~USBHS_UEP_T_DONE;
-                USBHSD->UEP1_TX_CTRL ^= USBHS_UEP_T_TOG_DATA1;
                 USBHSD->UEP1_TX_CTRL = (USBHSD->UEP1_TX_CTRL & ~USBHS_UEP_T_RES_MASK) | USBHS_UEP_T_RES_NAK;
                 break;
 
             /* end-point 2 data in interrupt */
             case DEF_UEP2:
                 USBHSD->UEP2_TX_CTRL &= ~USBHS_UEP_T_DONE;
-                USBHSD->UEP2_TX_CTRL ^= USBHS_UEP_T_TOG_DATA1;
                 USBHSD->UEP2_TX_CTRL = (USBHSD->UEP2_TX_CTRL & ~USBHS_UEP_T_RES_MASK) | USBHS_UEP_T_RES_NAK;
                 break;
 

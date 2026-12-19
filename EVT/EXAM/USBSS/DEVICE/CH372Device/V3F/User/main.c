@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2025/05/07
+ * Version            : V1.0.1
+ * Date               : 2026/04/10
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -15,7 +15,7 @@
   This routine demonstrates the use of a USBSS Device to emulate a custom device, the CH372,
   with endpoints 1/2 downlinking data and uploading via endpoints 2/1 respectively
   Endpoints 3 and 4 upload and download data separately respectively.
-  The device can be operated using Bushund or other upper computer software.
+  The device can be operated using BusHound or other upper computer software.
   Note: This routine needs to be demonstrated in conjunction with the host software.
 
   If the USB is set to high-speed, an external crystal oscillator is recommended for the clock source.
@@ -49,6 +49,9 @@ int main(void)
 
     Delay_Init();
     USART_Printf_Init(921600);
+
+    Chip = (( DBGMCU_GetCHIPID() >> 4 ) & 0x0F);
+	
     printf("SystemClk:%d\r\n", SystemClock);
     printf("V3F SystemCoreClk:%d\r\n", SystemCoreClock);
     printf("CH372Device Running On USBSS Controller\n");

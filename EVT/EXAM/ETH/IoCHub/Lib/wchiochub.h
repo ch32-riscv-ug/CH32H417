@@ -1,7 +1,7 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : wchiochub.h
  * Author             : WCH
- * Version            : V1.2.1
+ * Version            : V1.2.2
  * Date               : 2025/04/24
  * Description        : This file contains the headers of 
 *                    the IoCHub protocol stack library.
@@ -15,13 +15,6 @@
 #define __WCHIOCHUB_H_
 
 #include <stdint.h>
-#include "net_config.h"
-#if defined (CH32V30x_D8C) ||defined (CH32V30x_D8)
-#include "ch32v30x.h"
-#elif defined (CH32V20x_D8W) ||defined (CH32V20x_D8)||defined (CH32V20x_D6)
-#include "ch32v20x.h"
-#endif
-
 
 /* The following values are fixed and cannot be changed */
 
@@ -154,19 +147,6 @@ typedef enum CHIP_TYPE
 	E_CH32V20x_D8,
 	E_CH32V20x_D6
 }CHIP_TYPE;
-
-#ifdef CH32V30x_D8C
-#define CHIPTYPE 	E_CH32V30x_D8C
-#endif
-#ifdef CH32V30x_D8
-#define CHIPTYPE 	E_CH32V30x_D8
-#endif
-#ifdef CH32V20x_D8W
-#define CHIPTYPE 	E_CH32V20x_D8W
-#endif
-#ifdef CH32V20x_D8
-#define CHIPTYPE 	E_CH32V20x_D8
-#endif
 
 /* Parameter configuration structure */
 typedef struct TAG_IOCHUB_CONFIG
@@ -357,8 +337,8 @@ void WCHIOCHUB_GetCurrentCfg(IOCHUB_CONFIG* pCfg);
  * @param localPort 
  * @param deviceID 
  * @param deviceSecret
- * @param deviceLockFlag(Equipment lock)： 0x00:Not locked, 0x01: Locked, default 0x00
- * @param commMode(Communication mode)：1: Automatic, 2: Manual, default: 1
+ * @param deviceLockFlag(Equipment lock): 0x00:Not locked, 0x01: Locked, default 0x00
+ * @param commMode(Communication mode): 1: Automatic, 2: Manual, default: 1
  * @param pRegCB        Connect the status callback function in the authentication stage
  *
  * output parameters
@@ -593,7 +573,7 @@ uint8_t WCHIOCHUB_GetDeviceSerState(void);
  *
  * @param       modeType	Access mode (1 byte, default 0)
  * 							0:Public access only requires DevID to establish a session connection.;
- * 							1：Restricted access. A DevID and session key are required to establish a session connection;
+ * 							1: Restricted access. A DevID and session key are required to establish a session connection;
  * 							2:Private. Requests for establishing session connections are not accepted;
  *
  * @param       sessionKey[8]	Session key (default all 0)

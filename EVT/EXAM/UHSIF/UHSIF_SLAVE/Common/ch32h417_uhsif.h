@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_uhsif.h
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/07/23
+* Version            : V1.0.1
+* Date               : 2026/04/08
 * Description        : This file contains the headers of the interrupt handlers.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -18,8 +18,6 @@ extern "C" {
 
 #include "ch32h417.h"
 #include "string.h"
-#include "debug.h"
-#include "ch32h417_usbss_device.h"
 
 
 /* UHSIF mode definition: 0 is for configuring slave FPGA mode, 1 is for configuring slave SOC mode,
@@ -119,6 +117,32 @@ extern "C" {
 #define DEF_BUFF_OVER_ERR                 0xC1        /* The number of buff exceeds the limit */
 #define DEF_DESC_OVER_ERR                 0xD1        /* The number of descriptors exceeds the limit */
 
+typedef struct
+{
+    volatile uint8_t Thread_Enable;
+    volatile uint8_t Thread_Dir;
+    volatile uint8_t Socket_Count;
+    volatile uint8_t UHSIF_First_Send;
+    volatile uint32_t Water_Mark_Value;
+}UHSIF_Stu_t;
+
+typedef struct
+{
+    UHSIF_Stu_t Stu[ 4 ];
+    volatile uint8_t Slave_Dout_Polarity;
+    volatile uint8_t Slave_Clk_Polarity;
+    volatile uint8_t Master_Dout_Polarity;
+    volatile uint8_t Master_Clk_Polarity;
+    volatile uint32_t Socket_Size;
+    volatile uint32_t TX_Buff_Size;
+    volatile uint32_t RX_Buff_Size;
+    volatile uint8_t Mode;
+    volatile uint8_t Width_Bit;
+    volatile uint8_t thread_max;
+}UHSIF_Para_t;
+
+extern UHSIF_Para_t UHSIF_Para;
+
 /*******************************************************************************
  * @fn      UHSIF_Get_Ver
  *
@@ -165,7 +189,7 @@ uint8_t UHSIF_GPIO_Init( uint8_t mode_select, uint8_t uhsif_port_rm, uint8_t uhs
  *          line_dir:    0 ~ 1 (0:IN; 1:OUT)
  *          buff_count:  0 ~ 8 (Selection of buff quantity)
  *          *pbuf:         Configure the send and receive addresses of the current line
- *          water_mark_value£º 0 ~ 0x3fff(When sending, it indicates the number of remaining words to be sent in the buffer; 
+ *          water_mark_value: 0 ~ 0x3fff(When sending, it indicates the number of remaining words to be sent in the buffer; 
                                when receiving, it indicates the number of remaining words to be received in the buffer)
  *
  * @return  Whether the UHISF configuration was successful

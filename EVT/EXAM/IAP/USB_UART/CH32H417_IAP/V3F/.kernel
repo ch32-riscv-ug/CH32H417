@@ -18,7 +18,8 @@
 				}
 			]
 		},
-		"downloadMerged": true,
-		"loadMergedBeforeDebug": true
+		"downloadMerged": false,
+		"loadMergedBeforeDebug": true,
+		"retainOffsetData": true
 	}
 }

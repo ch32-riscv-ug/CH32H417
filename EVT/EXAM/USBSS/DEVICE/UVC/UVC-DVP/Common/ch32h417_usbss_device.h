@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_usbss_device.h"
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/05/23 
+* Version            : V1.0.2
+* Date               : 2026/09/09
 * Description        : header file of ch32h417_usbss_device.c
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
 ********************************************************************************* 
@@ -19,6 +19,13 @@ extern "C" {
  
 #include "ch32h417.h"  
 #include "hardware.h"
+
+#define DEF_FUN_IF_TEST_EN             0x00
+
+#if ( DEF_FUN_IF_TEST_EN == 0x01 )    
+#define DEF_UP_U1_EN                   0x01
+#define DEF_UP_U2_EN                   0x01
+#endif
 
 #define DEF_USB30_BCD                 0x03
 #define DEF_USB20_BCD                 0x02
@@ -83,6 +90,7 @@ extern "C" {
 #define DEF_UEP_BUSY                  0x01
 #define DEF_UEP_FREE                  0x00
 #define DEF_UEP_NUM                   16
+#define DEF_UEP_MASK                  0x7F
 #define DEF_UEP0                      0x00
 #define DEF_UEP1                      0x01
 #define DEF_UEP2                      0x02
@@ -135,7 +143,8 @@ extern "C" {
 #define DOWN_STREAM                   ( 1 << 16 )
 #define UP_STREAM                     ( 2 << 16 )
 
-#define DEF_TX_CHAIN_TIMEOUT              1000000
+#define DEF_TX_CHAIN_TIMEOUT          1000000
+#define USBSS_U1_EXIT_TIME            ( 1 << 9 )
 
 extern __attribute__ ((aligned(4))) uint8_t USBSS_EP0_Buf[ DEF_USBSSD_UEP0_SIZE ];
 extern __attribute__ ((aligned(4))) uint8_t USBSS_EP1_Tx_Buf[ DEF_USB_EP1_SS_SIZE * 32 ];
@@ -204,6 +213,7 @@ typedef struct  __attribute__((packed)) USBSS_Dev_Info
 
 extern USBSS_Dev_Info_t USBSS_Dev_Info;
 extern volatile uint8_t  USB_Enum_Status;
+extern volatile uint32_t Chip;
 /* SetUp Request Values */
 extern const uint8_t    *pUSBSS_Descr;
 
@@ -227,7 +237,6 @@ extern void USBSS_Device_Init( FunctionalState sta );
 extern void USBSS_LINK_Handle( USBSSH_TypeDef *USBSSHx );
 extern void SET_Device_Address( uint32_t address, USBSSH_TypeDef *USBSSx );
 extern uint32_t USBSS_PHY_Cfg( uint8_t port_num, uint8_t addr, uint16_t data );
-extern void USBSS_PHY_Init( uint8_t port_num );
 extern void USBSS_CFG_MOD( void );
 extern void USBSS_PLL_Init( FunctionalState sta );
 extern void USB_Timer_Start( FunctionalState sta );

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_usbss_device.h"
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/05/23
+* Version            : V1.0.2
+* Date               : 2026/09/09
 * Description        : header file of ch32h417_usbss_device.c
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -19,7 +19,12 @@ extern "C" {
 #include "ch32h417.h"
 #include "hardware.h"    
 
+#define DEF_FUN_IF_TEST_EN             0x00
 
+#if ( DEF_FUN_IF_TEST_EN == 0x01 )    
+#define DEF_UP_U1_EN                   0x01
+#define DEF_UP_U2_EN                   0x01
+#endif
 /******************************************************************************/
 /* Endpoint Number */
 #define DEF_UEP_IN                    0x80
@@ -27,6 +32,7 @@ extern "C" {
 #define DEF_UEP_BUSY                  0x01
 #define DEF_UEP_FREE                  0x00
 #define DEF_UEP_NUM                   16
+#define DEF_UEP_MASK                  0x7F
 #define DEF_UEP0                      0x00
 #define DEF_UEP1                      0x01
 #define DEF_UEP2                      0x02
@@ -85,6 +91,7 @@ extern "C" {
 #define NUM_HP_BUF                    ( 4 << 0 )
 #define DOWN_STREAM                   ( 1 << 16 )
 #define UP_STREAM                     ( 2 << 16 )
+#define USBSS_U1_EXIT_TIME            ( 1 << 9 )
 
       
 /******************************************************************************/
@@ -158,6 +165,8 @@ extern volatile uint8_t  EP2_Chain_Sel;
 extern volatile uint8_t  EP3_T_Chain_Sel;
 extern volatile uint8_t  EP3_R_Chain_Sel;
 extern volatile uint8_t  USB_Enum_Status;
+extern volatile uint32_t Chip;
+
 /* SetUp Request Values */
 extern const uint8_t *pUSBSS_Descr;
 
