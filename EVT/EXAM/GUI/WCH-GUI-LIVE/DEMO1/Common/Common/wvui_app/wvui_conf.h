@@ -1,6 +1,19 @@
 
+/*********************************************************************
+ * File Name          : wvui_conf.h
+ * Author             : WCH
+ * Version            : V1.0.0
+ * Date               : 2026/12/29
+ * Description        : GUI feature and memory configuration.
+ *********************************************************************************
+* Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
 #define WVUI_PORT_TEMPLATE_CONF_H
 
+/* Enable or disable GUI widgets */
 #define WVUI_CFG_WIDGET_LABEL         1
 #define WVUI_CFG_WIDGET_BTN           1
 #define WVUI_CFG_WIDGET_SCROLL_PANEL  0

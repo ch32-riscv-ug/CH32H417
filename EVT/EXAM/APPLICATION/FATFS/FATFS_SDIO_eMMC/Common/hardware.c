@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2025/09/29
+* Version            : V1.0.3
+* Date               : 2026/12/25
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -102,7 +102,7 @@ void Hardware(void)
 	        }
 	    }
 	    else {
-	        printf("Disk formatting failed£¡£¨%d£©\r\n", res_sd);
+	        printf("Disk formatting failed! (%d)\r\n", res_sd);
 	    }
 	}
     res_sd= f_open(&fnew,(const char*)"1:/testWCH.txt",FA_CREATE_ALWAYS|FA_WRITE);

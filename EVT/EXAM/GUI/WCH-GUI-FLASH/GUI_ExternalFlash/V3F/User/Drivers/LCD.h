@@ -1,8 +1,8 @@
 /*********************************************************************
  * File Name          : lcd.h
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2023/8/15
+ * Version            : V1.0.1
+ * Date               : 2026/12/25
  * Description        : file for lcd screen.
  *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -18,16 +18,28 @@
 #include "flash.h"
 #include "config.h"
 
-#define USE_HORIZONTAL 2
+#define USE_HORIZONTAL 0
 
-#if USE_HORIZONTAL == 0 || USE_HORIZONTAL == 1
+/* ST7789 panel GRAM is 240x320; 320x240 in landscape */
+#if USE_HORIZONTAL == 0 || USE_HORIZONTAL == 2
+#define LCD_W 320
+#define LCD_H 240
+#endif
+
+#if USE_HORIZONTAL == 1 || USE_HORIZONTAL == 3
 #define LCD_W 240
 #define LCD_H 320
 #endif
 
-#if USE_HORIZONTAL == 2 || USE_HORIZONTAL == 3
-#define LCD_W 320
-#define LCD_H 240
+/* ST7789 MADCTL: bit7 MY / bit6 MX / bit5 MV / bit3 BGR */
+#if USE_HORIZONTAL == 0
+#define LCD_MADCTL 0x60
+#elif USE_HORIZONTAL == 1
+#define LCD_MADCTL 0x08
+#elif USE_HORIZONTAL == 2
+#define LCD_MADCTL 0xA0
+#elif USE_HORIZONTAL == 3
+#define LCD_MADCTL 0xC8
 #endif
 
 #define LCD_WIDTH                 LCD_W

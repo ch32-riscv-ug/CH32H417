@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : lcd.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/09/17
+* Version            : V1.0.2
+* Date               : 2026/12/25
 * Description        : This file provides all the lcd firmware functions.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -165,7 +165,7 @@ void Draw_Circle(u16 x0,u16 y0,u8 r,u16 color)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */
@@ -193,7 +193,7 @@ void LCD_ShowChinese(u16 x,u16 y,u8 *s,u16 fc,u16 bc,u8 sizey,u8 mode)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */
@@ -250,7 +250,7 @@ void LCD_ShowChinese16x16(u16 x,u16 y,u8 *s,u16 fc,u16 bc,u8 sizey,u8 mode)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */
@@ -306,7 +306,7 @@ void LCD_ShowChinese24x24(u16 x,u16 y,u8 *s,u16 fc,u16 bc,u8 sizey,u8 mode)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */
@@ -363,7 +363,7 @@ void LCD_ShowChinese32x32(u16 x,u16 y,u8 *s,u16 fc,u16 bc,u8 sizey,u8 mode)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */
@@ -414,7 +414,7 @@ void LCD_ShowChar(u16 x,u16 y,u8 num,u16 fc,u16 bc,u8 sizey,u8 mode)
  *          fc    - Color of Words
  *          bc    - Background color of characters
  *          sizey - word size:16/24/32
- *          mode  - 0£ºNon stacking mode 1£º stacking mode
+ *          mode  - 0: Non-stacking mode, 1: stacking mode
  *
  * @return  none
  */

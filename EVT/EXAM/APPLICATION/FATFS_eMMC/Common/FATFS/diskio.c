@@ -34,7 +34,7 @@ DSTATUS disk_status (
 
 	    result = SD_GetState();
 	    if (result < SD_CARD_DISCONNECTED) {
-	        stat &= ~STA_NOINIT;        // SD已连接
+	        stat &= ~STA_NOINIT;        // SD card connected
         } else {
             stat = STA_NOINIT;
         }
@@ -159,13 +159,13 @@ DRESULT disk_ioctl (
 	    switch(cmd){
 	    case CTRL_SYNC:
 	        break;
-	    case GET_SECTOR_COUNT:      // 扇区个数
+	    case GET_SECTOR_COUNT:      // Number of sectors
 	        *(DWORD*)buff = eMMCCardInfo.SectorNums;
 	        break;
-	    case GET_SECTOR_SIZE:       // 扇区大小
+	    case GET_SECTOR_SIZE:       // Sector size
 	        *(WORD*)buff = eMMCCardInfo.CardBlockSize;
 	        break;
-	    case GET_BLOCK_SIZE:        // 每次最少擦除扇区个数
+	    case GET_BLOCK_SIZE:        // Minimum number of sectors per erase block
 	        *(WORD*)buff = eMMCCardInfo.CardBlockSize;
 	        break;
 	    case CTRL_TRIM:

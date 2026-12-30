@@ -22,26 +22,6 @@
   </natures>
   <linkedResources>
     <link>
-      <name>Core</name>
-      <type>2</type>
-      <location>PARENT-1-PROJECT_LOC/Common/Core</location>
-    </link>
-    <link>
-      <name>Debug</name>
-      <type>2</type>
-      <location>PARENT-1-PROJECT_LOC/Common/Debug</location>
-    </link>
-    <link>
-      <name>Peripheral</name>
-      <type>2</type>
-      <location>PARENT-1-PROJECT_LOC/Common/Peripheral</location>
-    </link>
-    <link>
-      <name>Startup</name>
-      <type>2</type>
-      <location>PARENT-1-PROJECT_LOC/Common/Startup</location>
-    </link>
-    <link>
       <name>Common</name>
       <type>2</type>
       <location>PARENT-1-PROJECT_LOC/Common/Common</location>
@@ -50,6 +30,26 @@
       <name>WVUI_Lib</name>
       <type>2</type>
       <location>PARENT-2-PROJECT_LOC/WVUI_Lib</location>
+    </link>
+    <link>
+      <name>Core</name>
+      <type>2</type>
+      <location>PARENT-4-PROJECT_LOC/SRC/Core</location>
+    </link>
+    <link>
+      <name>Debug</name>
+      <type>2</type>
+      <location>PARENT-4-PROJECT_LOC/SRC/Debug</location>
+    </link>
+    <link>
+      <name>Peripheral</name>
+      <type>2</type>
+      <location>PARENT-4-PROJECT_LOC/SRC/Peripheral</location>
+    </link>
+    <link>
+      <name>Startup</name>
+      <type>2</type>
+      <location>PARENT-4-PROJECT_LOC/SRC/Startup</location>
     </link>
   </linkedResources>
   <filteredResources>

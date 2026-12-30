@@ -1,4 +1,16 @@
 
+/*********************************************************************
+ * File Name          : demo_pages.c
+ * Author             : WCH
+ * Version            : V1.0.0
+ * Date               : 2026/12/29
+ * Description        : GUI demo pages: dashboard, control and system info.
+ *********************************************************************************
+* Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
 #include <stdint.h>
 #include <stdio.h>
 
@@ -8,7 +20,9 @@
 
 extern const wvui_font_t wvui_font_mont14;
 
+/* Number of demo pages */
 #define PAGES_TOTAL 3u
+/* UI color palette */
 #define C_TEXT    WVUI_RGB565(38, 46, 58)
 #define C_DIM     WVUI_RGB565(112, 124, 140)
 #define C_CARD    WVUI_RGB565(255, 255, 255)
@@ -19,6 +33,7 @@ extern const wvui_font_t wvui_font_mont14;
 #define C_COOL    WVUI_RGB565(38, 104, 208)
 #define C_TRACK   WVUI_RGB565(226, 232, 240)
 
+/* Widget IDs for all demo pages */
 enum
 {
     P_ID_TITLE = 1,
@@ -68,6 +83,7 @@ enum
     P_ID_RESET
 };
 
+/* Runtime state shared by the demo pages */
 typedef struct
 {
     uint8_t bright;
@@ -79,9 +95,11 @@ typedef struct
     uint8_t page;
 } pages_state_t;
 
+/* Current demo state and last gauge load value */
 static pages_state_t s_st;
 static int32_t s_last_load = -1;
 
+/* Text buffers for dynamic labels */
 static char s_clock_text[16];
 static char s_bright_text[8];
 static char s_gain_text[8];
@@ -90,8 +108,10 @@ static char s_load_text[28];
 static char s_dash_text[28];
 static char s_chip_text[32];
 
+/* Chart sample buffer */
 static uint8_t s_chart_samples[128];
 
+/* Sine lookup table: 64 points over 0~360 degrees, scaled by 1024 */
 static const int16_t s_sin[64] = {
        0,  100,  200,  297,  392,  483,  569,  650,
      724,  792,  851,  903,  946,  980, 1004, 1019,
@@ -103,6 +123,7 @@ static const int16_t s_sin[64] = {
     -724, -650, -569, -483, -392, -297, -200, -100
 };
 
+/* System info list items */
 static const char *const s_info_items[] = {
     "chip    ch32h417qeu6",
     "lcd     st7789 320x240",
@@ -119,6 +140,7 @@ static void ctrl_tick(const wvui_page_t *self);
 static void info_enter(const wvui_page_t *self);
 static void info_tick(const wvui_page_t *self);
 
+/* Dashboard page widget layout descriptors */
 static const wvui_widget_desc_t s_dash_descs[] = {
     { WVUI_TYPE_BOX,      P_ID_CARD_L,         8,  30, 148, 112 },
     { WVUI_TYPE_BOX,      P_ID_CARD_R,       164,  30, 148, 112 },
@@ -148,6 +170,7 @@ static const wvui_widget_desc_t s_dash_descs[] = {
     { WVUI_TYPE_BTN,      P_ID_NAV_INFO,     212, 208,  96,  24 }
 };
 
+/* Control page widget layout descriptors */
 static const wvui_widget_desc_t s_ctrl_descs[] = {
     { WVUI_TYPE_BOX,      P_ID_CARD_1,         8,  30, 304,  58 },
     { WVUI_TYPE_LABEL,    P_ID_BRIGHT_L,      18,  36,  80,  16 },
@@ -178,6 +201,7 @@ static const wvui_widget_desc_t s_ctrl_descs[] = {
     { WVUI_TYPE_BTN,      P_ID_NAV_INFO,     212, 208,  96,  24 }
 };
 
+/* System info page widget layout descriptors */
 static const wvui_widget_desc_t s_info_descs[] = {
     { WVUI_TYPE_BOX,      P_ID_LIST_CARD,      8,  30, 304,  78 },
     { WVUI_TYPE_LIST,     P_ID_LIST,          14,  34, 292,  70 },
@@ -196,6 +220,7 @@ static const wvui_widget_desc_t s_info_descs[] = {
     { WVUI_TYPE_BTN,      P_ID_NAV_INFO,     212, 208,  96,  24 }
 };
 
+/* Demo page instances */
 static wvui_page_t s_page_dash = {
     .descs = s_dash_descs,
     .count = (uint16_t)(sizeof(s_dash_descs) / sizeof(s_dash_descs[0])),
@@ -220,16 +245,46 @@ static wvui_page_t s_page_info = {
     .on_tick = info_tick
 };
 
+/*********************************************************************
+ * @fn      pages_sin
+ *
+ * @brief   Get a scaled sine value from the lookup table.
+ *
+ * @param   a - angle index, 64 steps per cycle.
+ *
+ * @return  sine value scaled by 1024.
+ */
 static int16_t pages_sin(uint16_t a)
 {
     return s_sin[a & 63u];
 }
 
+/*********************************************************************
+ * @fn      pages_cos
+ *
+ * @brief   Get a scaled cosine value from the sine lookup table.
+ *
+ * @param   a - angle index, 64 steps per cycle.
+ *
+ * @return  cosine value scaled by 1024.
+ */
 static int16_t pages_cos(uint16_t a)
 {
     return s_sin[(uint16_t)(a + 16u) & 63u];
 }
 
+/*********************************************************************
+ * @fn      page_label
+ *
+ * @brief   Configure a label widget with font, color, alignment and text.
+ *
+ * @param   id - widget ID.
+ * @param   text - text string to display.
+ * @param   color - text color in RGB565 format.
+ * @param   align - text alignment.
+ *
+ * @return  none.
+ */
 static void page_label(uint16_t id, const char *text, wvui_color_t color, uint8_t align)
 {
     wvui_widget_t *w = wvui_widget_find_by_id(id);
@@ -240,6 +295,15 @@ static void page_label(uint16_t id, const char *text, wvui_color_t color, uint8_
     wvui_label_set_text(w, text);
 }
 
+/*********************************************************************
+ * @fn      card_style
+ *
+ * @brief   Apply the common card style to a box widget.
+ *
+ * @param   id - widget ID.
+ *
+ * @return  none.
+ */
 static void card_style(uint16_t id)
 {
     wvui_widget_t *w = wvui_widget_find_by_id(id);
@@ -249,6 +313,15 @@ static void card_style(uint16_t id)
     wvui_box_set_radius(w, 10u);
 }
 
+/*********************************************************************
+ * @fn      go_page
+ *
+ * @brief   Switch to the demo page with the given index.
+ *
+ * @param   idx - page index: 0 dashboard, 1 control, 2 system info.
+ *
+ * @return  none.
+ */
 static void go_page(uint8_t idx)
 {
     wvui_page_t *p;
@@ -263,6 +336,16 @@ static void go_page(uint8_t idx)
     wvui_page_go(p);
 }
 
+/*********************************************************************
+ * @fn      on_nav
+ *
+ * @brief   Dock navigation button callback.
+ *
+ * @param   w - button widget that triggered the event.
+ * @param   user - target page index.
+ *
+ * @return  none.
+ */
 static void on_nav(wvui_widget_t *w, void *user)
 {
     uint8_t idx = (uint8_t)(uintptr_t)user;
@@ -276,6 +359,13 @@ static void on_nav(wvui_widget_t *w, void *user)
     go_page(idx);
 }
 
+/*********************************************************************
+ * @fn      dock_style
+ *
+ * @brief   Apply the dock button styles and navigation callbacks.
+ *
+ * @return  none.
+ */
 static void dock_style(void)
 {
     static const uint16_t ids[PAGES_TOTAL] = { P_ID_NAV_DASH, P_ID_NAV_CTRL, P_ID_NAV_INFO };
@@ -309,6 +399,15 @@ static void dock_style(void)
     }
 }
 
+/*********************************************************************
+ * @fn      header_style
+ *
+ * @brief   Set the page title, clock label and common header/dock style.
+ *
+ * @param   title - page title string.
+ *
+ * @return  none.
+ */
 static void header_style(const char *title)
 {
     page_label(P_ID_TITLE, title, C_TEXT, WVUI_LABEL_ALIGN_LEFT);
@@ -317,6 +416,17 @@ static void header_style(const char *title)
     dock_style();
 }
 
+/*********************************************************************
+ * @fn      on_bright
+ *
+ * @brief   Brightness slider change callback.
+ *
+ * @param   w - slider widget that triggered the event.
+ * @param   value - new brightness value.
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void on_bright(wvui_widget_t *w, uint8_t value, void *user)
 {
     (void)w;
@@ -328,6 +438,17 @@ static void on_bright(wvui_widget_t *w, uint8_t value, void *user)
     wvui_progress_set_value(wvui_widget_find_by_id(P_ID_PROGRESS), value);
 }
 
+/*********************************************************************
+ * @fn      on_gain
+ *
+ * @brief   Gain stepper change callback.
+ *
+ * @param   w - stepper widget that triggered the event.
+ * @param   value - new gain value.
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void on_gain(wvui_widget_t *w, int32_t value, void *user)
 {
     (void)w;
@@ -338,6 +459,17 @@ static void on_gain(wvui_widget_t *w, int32_t value, void *user)
     wvui_label_set_text(wvui_widget_find_by_id(P_ID_GAIN_V), s_gain_text);
 }
 
+/*********************************************************************
+ * @fn      on_auto
+ *
+ * @brief   Auto mode toggle change callback.
+ *
+ * @param   w - toggle widget that triggered the event.
+ * @param   on - new toggle state (0 off, 1 on).
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void on_auto(wvui_widget_t *w, uint8_t on, void *user)
 {
     (void)w;
@@ -347,6 +479,16 @@ static void on_auto(wvui_widget_t *w, uint8_t on, void *user)
     wvui_label_set_text(wvui_widget_find_by_id(P_ID_AUTO_V), (on != 0u) ? "ENGAGED" : "IDLE");
 }
 
+/*********************************************************************
+ * @fn      on_apply
+ *
+ * @brief   Apply button callback: queue a boost window and show message.
+ *
+ * @param   w - button widget that triggered the event.
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void on_apply(wvui_widget_t *w, void *user)
 {
     (void)w;
@@ -357,6 +499,16 @@ static void on_apply(wvui_widget_t *w, void *user)
     wvui_label_set_text(wvui_widget_find_by_id(P_ID_MSG), "BOOST QUEUED");
 }
 
+/*********************************************************************
+ * @fn      on_reset
+ *
+ * @brief   Reset button callback: restore default demo settings.
+ *
+ * @param   w - button widget that triggered the event.
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void on_reset(wvui_widget_t *w, void *user)
 {
     (void)w;
@@ -369,6 +521,15 @@ static void on_reset(wvui_widget_t *w, void *user)
     s_st.msg_until = 0u;
 }
 
+/*********************************************************************
+ * @fn      dash_enter
+ *
+ * @brief   Initialize the dashboard page styles and content on entry.
+ *
+ * @param   self - page instance being entered.
+ *
+ * @return  none.
+ */
 static void dash_enter(const wvui_page_t *self)
 {
     wvui_widget_t *w;
@@ -437,6 +598,15 @@ static void dash_enter(const wvui_page_t *self)
     header_style("DASHBOARD");
 }
 
+/*********************************************************************
+ * @fn      dash_tick
+ *
+ * @brief   Update dashboard gauge, planet, chart, segment and state text.
+ *
+ * @param   self - page instance that triggered the tick.
+ *
+ * @return  none.
+ */
 static void dash_tick(const wvui_page_t *self)
 {
     static uint32_t next_seg;
@@ -514,6 +684,15 @@ static void dash_tick(const wvui_page_t *self)
     }
 }
 
+/*********************************************************************
+ * @fn      ctrl_enter
+ *
+ * @brief   Initialize the control page styles and callbacks on entry.
+ *
+ * @param   self - page instance being entered.
+ *
+ * @return  none.
+ */
 static void ctrl_enter(const wvui_page_t *self)
 {
     wvui_widget_t *w;
@@ -572,6 +751,15 @@ static void ctrl_enter(const wvui_page_t *self)
     header_style("CONTROL");
 }
 
+/*********************************************************************
+ * @fn      ctrl_tick
+ *
+ * @brief   Restore the control page message after the message window ends.
+ *
+ * @param   self - page instance that triggered the tick.
+ *
+ * @return  none.
+ */
 static void ctrl_tick(const wvui_page_t *self)
 {
     (void)self;
@@ -583,6 +771,15 @@ static void ctrl_tick(const wvui_page_t *self)
     }
 }
 
+/*********************************************************************
+ * @fn      info_enter
+ *
+ * @brief   Initialize the system info page content on entry.
+ *
+ * @param   self - page instance being entered.
+ *
+ * @return  none.
+ */
 static void info_enter(const wvui_page_t *self)
 {
     wvui_widget_t *w;
@@ -600,8 +797,13 @@ static void info_enter(const wvui_page_t *self)
 
     if (touchChipInfo.ready != 0u)
     {
+#if TOUCH_USE_CST8XXX
+        snprintf(s_chip_text, sizeof(s_chip_text), "touch   CST8xxx %ux%u",
+                 (unsigned)touchChipInfo.width, (unsigned)touchChipInfo.height);
+#else
         snprintf(s_chip_text, sizeof(s_chip_text), "touch   GT%s %ux%u", touchChipInfo.id,
                  (unsigned)touchChipInfo.width, (unsigned)touchChipInfo.height);
+#endif
     }
     else
     {
@@ -623,6 +825,15 @@ static void info_enter(const wvui_page_t *self)
     header_style("SYSTEM INFO");
 }
 
+/*********************************************************************
+ * @fn      info_tick
+ *
+ * @brief   Refresh uptime and brightness/gain labels on the info page.
+ *
+ * @param   self - page instance that triggered the tick.
+ *
+ * @return  none.
+ */
 static void info_tick(const wvui_page_t *self)
 {
     static uint32_t next_info;
@@ -643,6 +854,13 @@ static void info_tick(const wvui_page_t *self)
     wvui_label_set_text(wvui_widget_find_by_id(P_ID_INFO_4), s_load_text);
 }
 
+/*********************************************************************
+ * @fn      wvui_demo_pages_init
+ *
+ * @brief   Initialize demo state, text buffers and the first page.
+ *
+ * @return  none.
+ */
 void wvui_demo_pages_init(void)
 {
     s_st.bright = 128u;
@@ -664,6 +882,15 @@ void wvui_demo_pages_init(void)
     (void)wvui_page_reset(&s_page_dash);
 }
 
+/*********************************************************************
+ * @fn      wvui_demo_pages_tick
+ *
+ * @brief   Advance demo timing and refresh the clock label.
+ *
+ * @param   ms - uptime in milliseconds.
+ *
+ * @return  none.
+ */
 void wvui_demo_pages_tick(uint32_t ms)
 {
     static uint32_t next_clock;

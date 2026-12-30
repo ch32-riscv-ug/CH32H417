@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417_flash.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/10/19
+* Version            : V1.0.4
+* Date               : 2026/12/30
 * Description        : This file provides all the FLASH firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -55,8 +55,9 @@
 
 /* Flash Program Valid Address */
 #define ValidAddrStart             (FLASH_BASE)
-#define ValidAddrEnd_Dual          (FLASH_BASE + 0xF0000)
-#define ValidAddrEnd_Signal        (FLASH_BASE + 0x78000)
+#define ValidAddrEnd_Single_Mode0  (FLASH_BASE + 0x78000)
+#define ValidAddrEnd_Dual_Mode0    (FLASH_BASE + 0xF0000)
+#define ValidAddrEnd_Dual_Mode1    (FLASH_BASE + 0x1F0000)
 
 /* FLASH Size */
 #define Size_256B                  0x100
@@ -999,16 +1000,28 @@ static void ROM_ERASE(uint32_t StartAddr, uint32_t Cnt, uint32_t Erase_Size)
 FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
 {
     uint32_t Addr0 = 0, Addr1 = 0, Length0 = 0, Length1 = 0;
+    uint32_t ValidAddrEnd = ValidAddrEnd_Single_Mode0;
+    uint32_t Dbmode_Flag = (*(vu32*)FLASH_CFGR0_BASE) & (1<<28);
+    uint8_t Capacity_Flag = (uint8_t)(((*(vu32*)FLASH_CFGR0_BASE) & (0xFF<<16)) >> 16 );
 
     FLASH_Status status = FLASH_COMPLETE;
-    if(((*(vu32*)FLASH_CFGR0_BASE) & (1<<28)) != 0)
+    if(Dbmode_Flag != 0)
     {
-        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd_Dual))
+        if(Capacity_Flag == 0x0F)
+        {
+            ValidAddrEnd = ValidAddrEnd_Dual_Mode1;
+        }
+        else if (Capacity_Flag == 0x07)
+        {
+            ValidAddrEnd = ValidAddrEnd_Dual_Mode0;
+        }
+
+        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd))
         {
             return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Dual - StartAddr))
+		if(Length > (ValidAddrEnd - StartAddr))
         {
             return FLASH_OP_RANGE_ERROR;
         }
@@ -1087,12 +1100,17 @@ FLASH_Status FLASH_ROM_ERASE(uint32_t StartAddr, uint32_t Length)
     }
     else 
     {
-        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd_Signal))
+        if(Capacity_Flag == 0x07)
+        {
+            ValidAddrEnd = ValidAddrEnd_Single_Mode0;
+        }
+
+        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd))
         {
             return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Signal - StartAddr))
+		if(Length > (ValidAddrEnd - StartAddr))
         {
             return FLASH_OP_RANGE_ERROR;
         }
@@ -1193,29 +1211,46 @@ FLASH_Status FLASH_ROM_WRITE(uint32_t StartAddr, uint32_t *pbuf, uint32_t Length
 {
     uint32_t i;
     uint8_t size;
+    uint32_t ValidAddrEnd = ValidAddrEnd_Single_Mode0;
+    uint32_t Dbmode_Flag = (*(vu32*)FLASH_CFGR0_BASE) & (1<<28);
+    uint8_t Capacity_Flag = (uint8_t)(((*(vu32*)FLASH_CFGR0_BASE) & (0xFF<<16)) >> 16 );
 
     FLASH_Status status = FLASH_COMPLETE;
 
-    if(((*(vu32*)FLASH_CFGR0_BASE) & (1<<28)) != 0)
+    if(Dbmode_Flag != 0)
     {
-        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd_Dual))
+        if(Capacity_Flag == 0x0F)
+        {
+            ValidAddrEnd = ValidAddrEnd_Dual_Mode1;
+        }
+        else if (Capacity_Flag == 0x07)
+        {
+            ValidAddrEnd = ValidAddrEnd_Dual_Mode0;
+        }
+
+        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd))
         {
         return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Dual - StartAddr))
+		if(Length > (ValidAddrEnd - StartAddr))
         {
         return FLASH_OP_RANGE_ERROR;
         }
     }
     else 
     {
-        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd_Signal))
+        if(Capacity_Flag == 0x07)
+        {
+            ValidAddrEnd = ValidAddrEnd_Single_Mode0;
+        }
+
+        if((StartAddr < ValidAddrStart) || (StartAddr >= ValidAddrEnd))
         {
         return FLASH_ADR_RANGE_ERROR;
         }
 
-		if(Length > (ValidAddrEnd_Signal - StartAddr))
+		if(Length > (ValidAddrEnd - StartAddr))
         {
         return FLASH_OP_RANGE_ERROR;
         }
@@ -1296,17 +1331,30 @@ __attribute__((optimize("O0"))) uint32_t FLASH_BOOT_GetMode( void )
  * @param   none
  *
  * @return  FLASHCapacity - FLASH capacity of the chip.
+ *        FLASHCapacity_abnormal - abnormal FLASH Capacity
  *        FLASHCapacity_960K - 960K FLASH 
  *        FLASHCapacity_480K - 480K FLASH
+ *        FLASHCapacity_1984K - 1984K FLASH
  */
 FLASHCapacity FLASH_GetCapacity( void )
 {
     if(((*(vu32*)FLASH_CFGR0_BASE) & (1<<28)) != 0)
     {
-        return FLASHCapacity_960K;
+        if((((*(vu32*)FLASH_CFGR0_BASE) & (0xFF<<16)) >> 16 ) == 0x0F)
+        {
+            return FLASHCapacity_1984K;
+        }
+        else if ((((*(vu32*)FLASH_CFGR0_BASE) & (0xFF<<16)) >> 16 ) == 0x07)
+        {
+            return FLASHCapacity_960K;
+        }
     }
     else
     {
-        return FLASHCapacity_480K;
+        if ((((*(vu32*)FLASH_CFGR0_BASE) & (0xFF<<16)) >> 16 ) == 0x07)
+        {
+            return FLASHCapacity_480K;
+        }
     }
+    return FLASHCapacity_abnormal;
 }

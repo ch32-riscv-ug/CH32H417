@@ -27,8 +27,8 @@
         },
         "zh": {
           "file_id": 529,
-          "version": "1.9",
-          "scope": "CH32H417QEU6, CH32H417MEU6, CH32H417WEU6, CH32H416RDU6, CH32H415REU6"
+          "version": "2.0",
+          "scope": "CH32H417QEU6, CH32H417MEU6, CH32H417WEU6, CH32H416RDU6, CH32H415REU6, CH32H417QFU6"
         }
       }
     },
@@ -42,12 +42,12 @@
       "sources": {
         "en": {
           "file_id": 433,
-          "version": "1.3",
-          "scope": ""
+          "version": "1.9",
+          "scope": "CH32H417QEU6, CH32H417MEU6, CH32H417WEU6, CH32H416RDU6, CH32H415REU6"
         },
         "zh": {
           "file_id": 530,
-          "version": "1.81",
+          "version": "1.9",
           "scope": "CH32H417QEU6, CH32H417MEU6, CH32H417WEU6, CH32H416RDU6, CH32H415REU6"
         }
       }
@@ -67,7 +67,7 @@
         },
         "zh": {
           "file_id": 532,
-          "version": "1.8",
+          "version": "1.9",
           "scope": "CH32H417QEU6, CH32H417MEU6, CH32H417WEU6, CH32H416RDU6, CH32H415REU6"
         }
       }

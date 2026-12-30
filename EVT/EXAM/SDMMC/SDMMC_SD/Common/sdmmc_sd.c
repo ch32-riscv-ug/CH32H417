@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : sdmmc_emmc.c
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2026/04/09
+* Version            : V1.0.5
+* Date               : 2026/12/29
 * Description        : This file contains the headers of the SDMMC.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -26,6 +26,25 @@ volatile uint32_t    SDIO_Write_Buf_Len;
 volatile uint32_t    SDIO_Read_Buf_Len;
 volatile uint8_t     SDMMC_ErrorTimes = 0x00;                                          
 SD_CardInfo SDCardInfo;
+
+/* UHS-I */
+static u8 SD_UHS_Card = 0;
+u8 SD_BusMode = SD_BUS_MODE_DEFAULT;
+#define SD_SDR104_MAX_CLK           200000000u
+#define SD_SWITCH_STATUS_SIZE       64
+#define SD_TUNING_DELAY_NUM         16
+#define SD_SDR12_MAX_CLK            25000000u
+
+__attribute__((aligned(32))) uint8_t SD_SwitchStatus[SD_SWITCH_STATUS_SIZE];
+
+static uint16_t SD_GetClockDiv( uint32_t target );
+static void SD_DataReadConfig( uint8_t *buf, uint32_t len );
+static SD_Error SD_SwitchFunction( uint32_t arg, uint8_t *status );
+static SD_Error SD_SendTuningBlock( void );
+static SD_Error SD_Tuning( void );
+static void SD_ResetInputDelay( void );
+static SD_Error SD_VoltageSwitch1V8( void );
+static SD_Error SD_SwitchToSDR104( void );
 
 /*********************************************************************
  * @fn      CmdRespError
@@ -98,7 +117,7 @@ void SD_GPIO_Init()
     RCC_HB1PeriphClockCmd(RCC_HB1Periph_SWPMI, ENABLE);
     SWPMI->OR|=(1<<0); 
 
-    //Data0��Data1��Data2��Data3��clk
+    //Data0, Data1, Data2, Data3, clk
     RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOC|RCC_HB2Periph_AFIO,ENABLE);
     GPIO_Initure.GPIO_Pin=GPIO_Pin_8|GPIO_Pin_9|GPIO_Pin_10|GPIO_Pin_11|GPIO_Pin_12; 
     GPIO_Initure.GPIO_Mode=GPIO_Mode_AF_PP;
@@ -139,9 +158,22 @@ SD_Error SDMMC_SetCommand_Polling( uint8_t command, uint32_t arg, uint16_t respe
 SD_Error SD_Init()
 {
     SD_Error errorstatus = SD_OK;
+    SD_UHS_Card = 0;
+    SD_BusMode = SD_BUS_MODE_DEFAULT;
     SD_GPIO_Init();
     SDMMC_DeInit();
     errorstatus = SD_PowerON();
+
+    if( ( errorstatus == SD_OK ) && SD_UHS_Card )
+    {
+        SD_Error volstatus;
+        volstatus = SD_VoltageSwitch1V8();
+        if( volstatus != SD_OK )
+        {
+            printf( "CMD11 voltage switch failed(%d), keep default speed\r\n", (int)volstatus );
+            SD_UHS_Card = 0;
+        }
+    }
 
     if( errorstatus == SD_OK )
     {
@@ -157,12 +189,32 @@ SD_Error SD_Init()
        errorstatus = SD_SelectDeselect( ( u32 )(SDCardInfo.RCA  << 16 ) );  
     }
     if( errorstatus == SD_OK )
+    {
+        /* Some high-capacity cards require an explicit 512-byte block length. */
+        errorstatus = SDMMC_SetCommand( SD_CMD_SET_BLOCKLEN, 512, SDMMC_Resp_48 );
+    }
+    if( errorstatus == SD_OK )
     { 
         errorstatus = SD_EnableWideBusOperation(1); 
     }
       if( errorstatus == SD_OK )
     { 
-        SDMMC_SetClockSpeed(SDMMC_ClockSpeed_High,12);
+        if( SD_UHS_Card )
+        {
+            errorstatus = SD_SwitchToSDR104();
+            if( errorstatus != SD_OK )
+            {
+                printf( "SDR104 switch failed(%d), fall back to SDR12\r\n", errorstatus );
+                SD_ResetInputDelay();
+                SDMMC_SetClockSpeed( SDMMC_ClockSpeed_High, SD_GetClockDiv( SD_SDR12_MAX_CLK ) );
+                SD_BusMode = SD_BUS_MODE_SDR12;
+                errorstatus = SD_OK;
+            }
+        }
+        else
+        {
+            SDMMC_SetClockSpeed(SDMMC_ClockSpeed_High,12);
+        }
     }
 
     return errorstatus;
@@ -238,7 +290,7 @@ SD_Error SD_PowerON()
             {
                 return errorstatus;
             }
-            SDMMC_CmdInitStructure.SDMMC_Argument = SD_VOLTAGE_WINDOW_SD | SDType;
+            SDMMC_CmdInitStructure.SDMMC_Argument = SD_VOLTAGE_WINDOW_SD | SDType | SD_S18R;
             SDMMC_CmdInitStructure.SDMMC_CMDIdx = SD_CMD_SD_APP_OP_COND;
             SDMMC_CmdInitStructure.SDMMC_RespExpect = SDMMC_Resp_48;  //r3
             SDMMC_CommandConfig(&SDMMC_CmdInitStructure);
@@ -248,6 +300,10 @@ SD_Error SD_PowerON()
                 return errorstatus;
             }
             response = SDMMC->RESPONSE3;
+            if( response & SD_S18A )
+            {
+                SD_UHS_Card = 1;
+            }
             validvoltage = ( ( ( response >> 31 ) == 1 ) ? 1 : 0 );
             count++;
         }
@@ -542,6 +598,55 @@ SD_Error DataTransErr( void )
 }
 
 /*********************************************************************
+ * @fn      SD_WaitDataDone
+ *
+ * @brief   Wait for a continuous multi-block transfer to finish.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_WaitDataDone( void )
+{
+    SD_Error errorstatus = SD_ERROR_NOTDEF;
+    uint32_t timeout = 0;
+    uint32_t intFlag = 0;
+
+    while( errorstatus == SD_ERROR_NOTDEF )
+    {
+        intFlag = SDMMC->INT_FG & ( SDMMC_FLAG_TRANDONE | SDMMC_FLAG_TRANERR
+                                  | SDMMC_FLAG_FIFO_OV | SDMMC_FLAG_DATTMO );
+        if( intFlag )
+        {
+            if( ( intFlag & SDMMC_FLAG_TRANDONE ) != RESET )
+            {
+                errorstatus = SD_OK;
+            }
+            if( ( intFlag & SDMMC_FLAG_TRANERR ) != RESET )
+            {
+                errorstatus = SD_DATA_CRC_FAIL;
+                SDMMC_ErrorTimes ++;
+            }
+            if( ( intFlag & SDMMC_FLAG_FIFO_OV ) != RESET )
+            {
+                errorstatus = SD_RX_OVERRUN;
+            }
+            if( ( intFlag & SDMMC_FLAG_DATTMO ) != RESET )
+            {
+                errorstatus = SD_DATA_TIMEOUT;
+            }
+            SDMMC->INT_FG = ( 0x1FF & ( SDMMC_FLAG_TRANDONE | SDMMC_FLAG_BKGAP
+                                       | SDMMC_FLAG_TRANERR | SDMMC_FLAG_FIFO_OV
+                                       | SDMMC_FLAG_DATTMO ) ) | 0x600;
+        }
+        if( ++ timeout > SDMMC_TOUT_TIMES )
+        {
+            errorstatus = SD_DATA_TIMEOUT;
+            printf( "sdmmc data tout\r\n" );
+        }
+    }
+    return errorstatus;
+}
+
+/*********************************************************************
  * @fn      SDMMC_WaitData0
  *
  * @brief   wait data0 line signal
@@ -566,6 +671,263 @@ uint8_t SDMMC_WaitData0( void )
         return 1;
     }
     return 0;
+}
+
+/*********************************************************************
+ * @fn      SD_GetClockDiv
+ *
+ * @brief   Calculate the SDMMC high speed clock divider.
+ *
+ * @param   target - target SDCK frequency.
+ *
+ * @return  divider value.
+ */
+static uint16_t SD_GetClockDiv( uint32_t target )
+{
+    uint32_t div;
+
+    div = ( SystemClock + target - 1 ) / target;
+    if( div < 1 )
+    {
+        div = 1;
+    }
+    if( div > RB_SDMMC_DIV_MASK )
+    {
+        div = RB_SDMMC_DIV_MASK;
+    }
+    return ( uint16_t )div;
+}
+
+/*********************************************************************
+ * @fn      SD_DataReadConfig
+ *
+ * @brief   Config SDMMC data path for a single block read.
+ *
+ * @param   buf - DMA buffer, must be 16 bytes aligned.
+ *            len - block length.
+ *
+ * @return  none
+ */
+static void SD_DataReadConfig( uint8_t *buf, uint32_t len )
+{
+    SDMMC_BlockConfig( 0, 0 );
+    SDMMC_TranModeStructure.TranMode_DualDMA_TNCnt = 0x00;
+    SDMMC_TranModeStructure.TranMode_DualDMA = DISABLE;
+    SDMMC_TranModeStructure.TranMode_AutoGapStop = DISABLE;
+    SDMMC_TranModeStructure.TranMode_Boot = DISABLE;
+    SDMMC_TranModeStructure.TranMode_Direction = SDMMC_TranDir_Receive;
+    SDMMC_TranMode_Init( &SDMMC_TranModeStructure );
+    SDMMC_BlockConfig( len, 1 );
+    SDMMC_SetDMAAddr1( ( uint32_t )buf );
+}
+
+/*********************************************************************
+ * @fn      SD_SwitchFunction
+ *
+ * @brief   Send CMD6 (SWITCH_FUNC) and read the 64 bytes status.
+ *
+ * @param   arg - CMD6 argument.
+ *            status - 64 bytes status buffer.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_SwitchFunction( uint32_t arg, uint8_t *status )
+{
+    SD_Error errorstatus;
+
+    SDMMC_WaitData0( );
+    SD_DataReadConfig( status, SD_SWITCH_STATUS_SIZE );
+    errorstatus = SDMMC_SetCommand( SD_CMD_HS_SWITCH, arg, SDMMC_Resp_48 );
+    if( errorstatus != SD_OK )
+    {
+        return errorstatus;
+    }
+    return DataTransErr( );
+}
+
+/*********************************************************************
+ * @fn      SD_SendTuningBlock
+ *
+ * @brief   Send CMD19 (SEND_TUNING_BLOCK) and read the 64 bytes block.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_SendTuningBlock( void )
+{
+    SD_Error errorstatus;
+
+    SDMMC_WaitData0( );
+    SD_DataReadConfig( SD_SwitchStatus, SD_SWITCH_STATUS_SIZE );
+    errorstatus = SDMMC_SetCommand( SD_CMD_SEND_TUNING_BLOCK, 0x0, SDMMC_Resp_48 );
+    if( errorstatus != SD_OK )
+    {
+        return errorstatus;
+    }
+    return DataTransErr( );
+}
+
+/*********************************************************************
+ * @fn      SD_ResetInputDelay
+ *
+ * @brief   Clear the SDMMC input delay of clock, cmd and data lines.
+ *
+ * @return  none
+ */
+static void SD_ResetInputDelay( void )
+{
+    SDMMC_IOInputDelayDDRTypeDef delay = { 0 };
+    SDMMC_IOInputDelayDDRInit( &delay );
+}
+
+/*********************************************************************
+ * @fn      SD_Tuning
+ *
+ * @brief   Sweep the input delay and pick the center of the pass window.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_Tuning( void )
+{
+    SDMMC_IOInputDelayDDRTypeDef delay = { 0 };
+    uint8_t pass[SD_TUNING_DELAY_NUM] = { 0 };
+    uint32_t i, start = 0, len = 0, bestStart = 0, bestLen = 0;
+
+    for( i = 0; i < SD_TUNING_DELAY_NUM; i++ )
+    {
+        delay.SDMMC_CLK_IN_Delay = 0;
+        delay.SDMMC_CMD_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA0_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA1_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA2_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA3_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA4_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA5_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA6_IN_Delay = ( uint8_t )i;
+        delay.SDMMC_DATA7_IN_Delay = ( uint8_t )i;
+        SDMMC_IOInputDelayDDRInit( &delay );
+
+        if( SD_SendTuningBlock( ) == SD_OK )
+        {
+            pass[i] = 1;
+        }
+    }
+
+    for( i = 0; i < SD_TUNING_DELAY_NUM; i++ )
+    {
+        if( pass[i] )
+        {
+            if( len == 0 )
+            {
+                start = i;
+            }
+            len++;
+            if( len > bestLen )
+            {
+                bestLen = len;
+                bestStart = start;
+            }
+        }
+        else
+        {
+            len = 0;
+        }
+    }
+
+    if( bestLen == 0 )
+    {
+        return SD_DATA_CRC_FAIL;
+    }
+
+    delay.SDMMC_CMD_IN_Delay = ( uint8_t )( bestStart + ( bestLen - 1 ) / 2 );
+    delay.SDMMC_DATA0_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA1_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA2_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA3_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA4_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA5_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA6_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    delay.SDMMC_DATA7_IN_Delay = delay.SDMMC_CMD_IN_Delay;
+    SDMMC_IOInputDelayDDRInit( &delay );
+
+    printf( "SD tuning window %d-%d, delay %d\r\n", bestStart, bestStart + bestLen - 1,
+            delay.SDMMC_CMD_IN_Delay );
+
+    if( SD_SendTuningBlock( ) != SD_OK )
+    {
+        return SD_DATA_CRC_FAIL;
+    }
+    return SD_OK;
+}
+
+/*********************************************************************
+ * @fn      SD_VoltageSwitch1V8
+ *
+ * @brief   Send CMD11 and switch SDMMC IO to 1.8V signaling.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_VoltageSwitch1V8( void )
+{
+    SD_Error errorstatus;
+    uint8_t retry;
+
+    /* Wait for ACMD41 state to settle, then retry CMD11 on transient errors. */
+    Delay_Ms( 2 );
+    for( retry = 0; retry < 3; retry++ )
+    {
+        errorstatus = SDMMC_SetCommand( SD_CMD_VOLTAGE_SWITCH, 0x0, SDMMC_Resp_48 );
+        if( errorstatus == SD_OK )
+        {
+            break;
+        }
+        Delay_Ms( 1 );
+    }
+    if( errorstatus != SD_OK )
+    {
+        return errorstatus;
+    }
+
+    SDMMC_ClockCmd( DISABLE );
+    PWR_VIO18LevelCfg( PWR_VIO18Level_MODE1 );
+    Delay_Ms( 5 );
+
+    SDMMC_ClockCmd( ENABLE );
+    Delay_Ms( 2 );
+    return SD_OK;
+}
+
+/*********************************************************************
+ * @fn      SD_SwitchToSDR104
+ *
+ * @brief   Switch the card to SDR104, raise SDCK and run tuning.
+ *
+ * @return  SD_Error - ERR code
+ */
+static SD_Error SD_SwitchToSDR104( void )
+{
+    SD_Error errorstatus;
+    uint32_t arg;
+
+    arg = SD_SWITCH_FUNC_MODE_SWITCH
+        | ( SD_SWITCH_FUNC_CHECK_ALL & ~( 0x0F << 0 ) )
+        | ( SD_ACCESS_MODE_SDR104 << 0 );
+    errorstatus = SD_SwitchFunction( arg, SD_SwitchStatus );
+    if( errorstatus != SD_OK )
+    {
+        return errorstatus;
+    }
+
+    SDMMC_SetClockSpeed( SDMMC_ClockSpeed_High, SD_GetClockDiv( SD_SDR104_MAX_CLK ) );
+    Delay_Ms( 2 );
+
+    errorstatus = SD_Tuning( );
+    if( errorstatus != SD_OK )
+    {
+        return errorstatus;
+    }
+    SD_BusMode = SD_BUS_MODE_SDR104;
+    printf( "SD SDR104 mode ready\r\n" );
+    return SD_OK;
 }
 
 
@@ -902,13 +1264,14 @@ SD_Error SD_ReadMultiBlocks( uint8_t *buf, long long addr,
     SDMMC_BlockConfig( 0, 0 );
     SDMMC_TranModeStructure.TranMode_DualDMA_TNCnt = 0x00;
     SDMMC_TranModeStructure.TranMode_DualDMA = DISABLE;
-    SDMMC_TranModeStructure.TranMode_AutoGapStop = ENABLE;
+    /* Keep SDCK running continuously between blocks for full read throughput. */
+    SDMMC_TranModeStructure.TranMode_AutoGapStop = DISABLE;
     SDMMC_TranModeStructure.TranMode_Boot = DISABLE;
     SDMMC_TranModeStructure.TranMode_Direction = SDMMC_TranDir_Receive;
     SDMMC_TranMode_Init( &SDMMC_TranModeStructure );
-     SDMMC_BlockConfig( blksize, nblks );
+    SDMMC_BlockConfig( blksize, nblks );
     SDMMC_SetDMAAddr1( (uint32_t)buf );
-   
+
     errorstatus = SDMMC_SetCommand( SD_CMD_READ_MULT_BLOCK, addr,
                                     SDMMC_Resp_48 );
     if( errorstatus != SD_OK )
@@ -916,19 +1279,12 @@ SD_Error SD_ReadMultiBlocks( uint8_t *buf, long long addr,
         return errorstatus;
     }
 
-    while( nblks > SDMMC_GetBlockNumSuccess( ) )
+    /* Wait until the whole block burst is done instead of pausing every block. */
+    errorstatus = SD_WaitDataDone( );
+    if( errorstatus != SD_OK )
     {
-        errorstatus = DataTransErr( );
-        if( errorstatus != SD_OK )
-        {
-            SDMMC_ClearGAPStop( );
-            return errorstatus;
-        }
-
-        SDMMC_ClearGAPStop( );
-        SDMMC_SetGAPStop( );
+        return errorstatus;
     }
-    SDMMC_ClearGAPStop( );
     return SDMMC_SetCommand( SD_CMD_STOP_TRANSMISSION, 0x00, SDMMC_Resp_48);
 }
 

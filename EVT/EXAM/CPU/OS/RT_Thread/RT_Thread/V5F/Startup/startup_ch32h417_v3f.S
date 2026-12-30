@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : startup_ch32h417_v3f.s
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2025/11/20
+* Version            : V1.0.4
+* Date               : 2026/12/21
 * Description        : CH32h417_416_415 V3F StartUp File.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -544,10 +544,10 @@ handle_reset:
 /* Configure nesting level */
 	li t0, 0x01
 	csrw 0xBC1, t0
-/* Enable interrupt nesting and hardware stack */
+/* Enable interrupt nesting，Disable hardware stack, Configure 1-bit preemption */
     li t0, 0x6
     csrw 0x804, t0
-/* Enable floating point and global interrupt, configure privileged mode */
+/* Disable floating point and global interrupt, configure privileged mode to M-mode*/
    	li t0, 0x1800           
    	csrw mstatus, t0
 /* Configure the interrupt vector table recognition mode and entry address mode */

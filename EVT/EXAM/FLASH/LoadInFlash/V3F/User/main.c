@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main_v3f.c
  * Author             : WCH
- * Version            : V1.0.1
- * Date               : 2025/09/17
+ * Version            : V1.0.2
+ * Date               : 2026/12/25
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -15,7 +15,7 @@
  LoadInFlash routine:
  PB1 push-pull output.
  NOTE:
- Moving code to RAM in Flash ，which is different from other routines.
+ Moving code to RAM in Flash, which is different from other routines.
 */
 
 #include "debug.h"

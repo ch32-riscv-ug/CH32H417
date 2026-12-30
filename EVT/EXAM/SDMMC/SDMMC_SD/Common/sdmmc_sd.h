@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : sdmmc_emmc.h
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2025/10/22
+* Version            : V1.0.3
+* Date               : 2026/12/04
 * Description        : This file contains the headers of the sdmmc_emmc.
 *********************************************************************************
 * Copyright (c) 2024 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -54,6 +54,26 @@
 /* SDMMC_DIV */
 #define RB_SDMMC_DIV_MASK                          ((u32)0x0000001F)      
 
+
+/* UHS-I SDR104 */
+#define SD_S18R                                    ((u32)0x01000000)
+#define SD_S18A                                    ((u32)0x01000000)
+#define SD_CMD_VOLTAGE_SWITCH                      ((u8)11)
+#define SD_CMD_SEND_TUNING_BLOCK                   ((u8)19)
+#define SD_ACCESS_MODE_SDR104                      ((u32)0x00000005)
+#define SD_SWITCH_FUNC_CHECK_ALL                   ((u32)0x00FFFFFF)
+#define SD_SWITCH_FUNC_MODE_SWITCH                 ((u32)0x80000000)
+
+/* Card bus speed mode */
+#define SD_BUS_MODE_DEFAULT                        ((u8)0)
+#define SD_BUS_MODE_HIGH_SPEED                     ((u8)1)
+#define SD_BUS_MODE_SDR12                          ((u8)2)
+#define SD_BUS_MODE_SDR25                          ((u8)3)
+#define SD_BUS_MODE_SDR50                          ((u8)4)
+#define SD_BUS_MODE_SDR104                         ((u8)5)
+#define SD_BUS_MODE_DDR50                          ((u8)6)
+
+extern u8 SD_BusMode;
 
 /*SD-CSD*/
 typedef struct

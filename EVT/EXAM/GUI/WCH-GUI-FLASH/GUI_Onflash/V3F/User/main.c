@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main_v3f.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2025/03/01
+ * Version            : V1.0.1
+ * Date               : 2026/12/30
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -13,22 +13,23 @@
 /*
  *@Note
  A demo for wui
+  LCD: ST7789 240x320 ( 320x240), RGB565
   pins: 
     FLASH_CS   -- PA4
     FLASH_DO   -- PA6
     FLASH_DI   -- PA7
     FLASH_CLK  -- PA5
     
-    LCD_BLK    -- PB14
+    LCD_BLK    -- PB0
     LCD_DC     -- PB10
     LCD_RST    -- PB11
     LCD_CS     -- PB12
     LCD_SCK    -- PB13
-    LCD_SDA    -- PC1
+    LCD_SDA    -- PB15
 
-    ENC_A      -- PB4  (TIM3_CH1, AF2)
-    ENC_B      -- PB5  (TIM3_CH2, AF2)
-    ENC_KEY    -- PB0
+    ENC_A      -- PC6  (TIM3_CH1, AF2)
+    ENC_B      -- PC7  (TIM3_CH2, AF2)
+    ENC_KEY    -- PB14
 */
 /*********************************IMPORTANT!******************************
   Set WUI_INTERNAL_FLASH (images.h) to select resource 
@@ -49,7 +50,7 @@
 #define TIM_PCK (8000ul)
 
 #define ENC_KEY_PORT GPIOB
-#define ENC_KEY_PIN  (GPIO_Pin_0)
+#define ENC_KEY_PIN  (GPIO_Pin_14)
 #define ENC_KEY()    ((ENC_KEY_PORT->INDR & ENC_KEY_PIN) == 0)
 
 static uint32_t key3_state = 0;
@@ -85,7 +86,7 @@ void TIM4_init(void)
 /*********************************************************************
  * @fn      TIM3_Encoder_Init
  *
- * @brief   Initialize TIM3 encoder interface: PB4=TIM3_CH1, PB5=TIM3_CH2 (AF2)
+ * @brief   Initialize TIM3 encoder interface: PC6=TIM3_CH1, PC7=TIM3_CH2 (AF2)
  *
  * @return  none.
  */
@@ -95,15 +96,15 @@ void TIM3_Encoder_Init(void)
     TIM_ICInitTypeDef       TIM_ICInitStructure;
     GPIO_InitTypeDef        GPIO_InitStructure = {0};
 
-    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOB | RCC_HB2Periph_AFIO, ENABLE);
+    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOC | RCC_HB2Periph_AFIO, ENABLE);
     RCC_HB1PeriphClockCmd(RCC_HB1Periph_TIM3, ENABLE);
 
-    GPIO_PinAFConfig(GPIOB, GPIO_PinSource4, GPIO_AF2);
-    GPIO_PinAFConfig(GPIOB, GPIO_PinSource5, GPIO_AF2);
+    GPIO_PinAFConfig(GPIOC, GPIO_PinSource6, GPIO_AF2);
+    GPIO_PinAFConfig(GPIOC, GPIO_PinSource7, GPIO_AF2);
 
-    GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_4 | GPIO_Pin_5;
+    GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_6 | GPIO_Pin_7;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN_FLOATING;
-    GPIO_Init(GPIOB, &GPIO_InitStructure);
+    GPIO_Init(GPIOC, &GPIO_InitStructure);
 
     TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
     TIM_TimeBaseStructure.TIM_Prescaler     = 0x0;

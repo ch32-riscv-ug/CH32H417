@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ov2640.h
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2021/06/06
+* Version            : V1.0.1
+* Date               : 2026/12/25
 * Description        : This file contains the headers of the OV2640.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -116,7 +116,7 @@ typedef volatile unsigned long  *PUINT32V;
 #define OV_PWDN_SET    {GPIOB->BSHR = GPIO_Pin_0;}
 #define OV_PWDN_CLR    {GPIOB->BCR = GPIO_Pin_0;}
 
-//OV2640��ID
+//OV2640 ID
 #define SCCB_ID   			    0X60
 #define OV2640_MID				0X7FA2
 #define OV2640_PID				0X2642

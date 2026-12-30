@@ -1,43 +1,59 @@
-/* ============================================================================
- * 显示端口 —— 五阶段包装 + 面板空实现
- * ----------------------------------------------------------------------------
- * 文件分两段：
- *
- *   第一段（要改）：五个 `lcd_*` 函数。现在是空面板，让自检在任何平台上都能跑
- *   通；移植时把函数体换成你的 SPI/并口读写与时序。
- *
- *   第二段（不用改）：五阶段包装与能力字段。一个事务（一个脏矩形）的顺序：
- *
- *       set_window(x0,y0,x1,y1)     1 次，之后控制器地址自增
- *       flush_begin()               1 次   "开始写显存"命令（RAMWR）与拉低片选放这里
- *       flush(pixels,count)         1..N 次   N = 矩形按 PFB 行容量分成的块数
- *       flush_wait()                1..M 次   复用缓冲之前必有一次（阻塞驱动为空）
- *       flush_end()                 1 次   收尾：拉高片选等
- *
- * 像素是 native uint16_t RGB565；字节序（高字节先行）由 lcd_write_pixels 负责。
- * ==========================================================================*/
+/*********************************************************************
+ * File Name          : wvui_port_display.c
+ * Author             : WCH
+ * Version            : V1.0.0
+ * Date               : 2026/12/29
+ * Description        : GUI display porting layer based on LCD + SPI DMA.
+ *********************************************************************************
+* Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
 
 #include "wvui_port_display.h"
 
 #include "lcd.h"
 #include "spi.h"
 
-/* ---- 第一段：面板侧，移植时只改这里的五个函数体 ---------------------------- */
-
+/*********************************************************************
+ * @fn      lcd_init
+ *
+ * @brief   Initialize the LCD and its SPI interface.
+ *
+ * @return  0 on success.
+ */
 int lcd_init(void)
 {
-    /* ← 换成 SPI/并口、GPIO、复位时序、面板寄存器（如 0x11 退睡眠、0x29 开显示）、
-     *   背光。返回 0 = 成功。 */
+
     LCD_Init();
     return 0;
 }
 
+/*********************************************************************
+ * @fn      lcd_set_window
+ *
+ * @brief   Set the LCD active window and switch SPI2 to 16-bit data mode.
+ *
+ * @param   x0 - window start x coordinate.
+ * @param   y0 - window start y coordinate.
+ * @param   x1 - window end x coordinate.
+ * @param   y1 - window end y coordinate.
+ *
+ * @return  none.
+ */
 void lcd_set_window(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
 {
     LCD_SetWindows(x0, y0, x1, y1);
     SPI2_SetDataSize(SPI_DataSize_16b);
 }
 
+/*********************************************************************
+ * @fn      lcd_dma_wait
+ *
+ * @brief   Wait for the SPI2 DMA transfer to finish with timeout guard.
+ *
+ * @return  none.
+ */
 static void lcd_dma_wait(void)
 {
     uint32_t timeout;
@@ -62,6 +78,16 @@ static void lcd_dma_wait(void)
     }
 }
 
+/*********************************************************************
+ * @fn      lcd_write_pixels
+ *
+ * @brief   Write pixel data to the LCD through SPI2 DMA.
+ *
+ * @param   pixels - pointer to pixel data.
+ * @param   count - number of pixels to write.
+ *
+ * @return  none.
+ */
 void lcd_write_pixels(const uint16_t *pixels, uint32_t count)
 {
     uint16_t n;
@@ -87,11 +113,25 @@ void lcd_write_pixels(const uint16_t *pixels, uint32_t count)
     }
 }
 
+/*********************************************************************
+ * @fn      lcd_wait_done
+ *
+ * @brief   Wait until the current LCD transfer is done.
+ *
+ * @return  none.
+ */
 void lcd_wait_done(void)
 {
     lcd_dma_wait();
 }
 
+/*********************************************************************
+ * @fn      lcd_end_transaction
+ *
+ * @brief   End the current LCD transaction and restore 8-bit SPI mode.
+ *
+ * @return  none.
+ */
 void lcd_end_transaction(void)
 {
     lcd_dma_wait();
@@ -100,39 +140,79 @@ void lcd_end_transaction(void)
     SPI2_SetDataSize(SPI_DataSize_8b);
 }
 
-/* ---- 第二段：五阶段与能力字段，不用改 -------------------------------------- */
 
+
+/* Display port ready flag */
 static uint8_t s_ready;
 
+/*********************************************************************
+ * @fn      tmpl_set_window
+ *
+ * @brief   Set the LCD active window through the GUI port callback.
+ *
+ * @param   x0 - window start x coordinate.
+ * @param   y0 - window start y coordinate.
+ * @param   x1 - window end x coordinate.
+ * @param   y1 - window end y coordinate.
+ *
+ * @return  none.
+ */
 static void tmpl_set_window(int16_t x0, int16_t y0, int16_t x1, int16_t y1)
 {
     lcd_set_window((uint16_t)x0, (uint16_t)y0, (uint16_t)x1, (uint16_t)y1);
 }
 
+/*********************************************************************
+ * @fn      tmpl_flush_begin
+ *
+ * @brief   Start a flush transaction (no operation on this LCD).
+ *
+ * @return  none.
+ */
 static void tmpl_flush_begin(void)
 {
 }
 
+/*********************************************************************
+ * @fn      tmpl_flush
+ *
+ * @brief   Flush pixel data to the LCD through the GUI port callback.
+ *
+ * @param   pixels - pointer to pixel data.
+ * @param   count - number of pixels to flush.
+ *
+ * @return  none.
+ */
 static void tmpl_flush(const void *pixels, uint32_t count)
 {
     lcd_write_pixels((const uint16_t *)pixels, count);
 }
 
+/*********************************************************************
+ * @fn      tmpl_flush_wait
+ *
+ * @brief   Wait for the current flush transfer to complete.
+ *
+ * @return  none.
+ */
 static void tmpl_flush_wait(void)
 {
     lcd_wait_done();
 }
 
+/*********************************************************************
+ * @fn      tmpl_flush_end
+ *
+ * @brief   Finish the flush transaction and release the LCD bus.
+ *
+ * @return  none.
+ */
 static void tmpl_flush_end(void)
 {
     lcd_end_transaction();
 }
 
-/* 能力字段是运行期值：换屏改这里即可，wvui_init() 校验后返回 WVUI_ERR_*。
- *   align_x/y  命令设窗的彩屏（ST7789/ILI9341 等）→ 1/1；
- *              页式 OLED（SSD1306 等）→ align_y = 8 且 paged = 1。
- *   bus_bytes_per_ms  不进像素：只进统计与合并成本估算。
- *              SPI @ 40 MHz、8 位/帧 → 40e6 / 8 / 1000 = 5000；不确定填 0。 */
+/* GUI display port instance */
 static wvui_port_t s_port =
 {
     .set_window = tmpl_set_window,
@@ -147,12 +227,28 @@ static wvui_port_t s_port =
     .bus_bytes_per_ms = 0u
 };
 
+/*********************************************************************
+ * @fn      wvui_port_display_configure
+ *
+ * @brief   Configure the display port async mode and mark it ready.
+ *
+ * @param   async - non-zero to enable asynchronous flush mode.
+ *
+ * @return  none.
+ */
 void wvui_port_display_configure(uint8_t async)
 {
     s_port.async = (uint8_t)(async != 0u);
     s_ready = 1u;
 }
 
+/*********************************************************************
+ * @fn      wvui_port_display
+ *
+ * @brief   Get the GUI display port instance.
+ *
+ * @return  pointer to the display port, or NULL if not configured.
+ */
 const wvui_port_t *wvui_port_display(void)
 {
     return (s_ready != 0u) ? &s_port : 0;

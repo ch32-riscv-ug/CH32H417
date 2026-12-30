@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417_dbgmcu.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/09/05
+* Version            : V1.0.2
+* Date               : 2026/12/21
 * Description        : This file provides all the DBGMCU firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -130,6 +130,7 @@ void DBGMCU_Config(uint32_t DBGMCU_Periph, FunctionalState NewState)
  *  CH32H417WEU - 0x417205xD
  *  CH32H415REU - 0x415005xD
  *  CH32H416RDU - 0x416005xD
+ *  CH32H417QFU - 0x417006xD 
  */
 uint32_t DBGMCU_GetCHIPID( void )
 {

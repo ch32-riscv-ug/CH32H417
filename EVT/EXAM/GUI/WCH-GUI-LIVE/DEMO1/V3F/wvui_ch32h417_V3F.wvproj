@@ -22,28 +22,28 @@
 		},
 		"linkedFolders": [
 			{
-				"name": "Core",
-				"location": "../Common/Core"
-			},
-			{
-				"name": "Debug",
-				"location": "../Common/Debug"
-			},
-			{
-				"name": "Peripheral",
-				"location": "../Common/Peripheral"
-			},
-			{
-				"name": "Startup",
-				"location": "../Common/Startup"
-			},
-			{
 				"name": "Common",
 				"location": "../Common/Common"
 			},
 			{
 				"name": "WVUI_Lib",
 				"location": "../../WVUI_Lib"
+			},
+			{
+				"name": "Core",
+				"location": "../../../../SRC/Core"
+			},
+			{
+				"name": "Debug",
+				"location": "../../../../SRC/Debug"
+			},
+			{
+				"name": "Peripheral",
+				"location": "../../../../SRC/Peripheral"
+			},
+			{
+				"name": "Startup",
+				"location": "../../../../SRC/Startup"
 			}
 		],
 		"removedResources": [
@@ -378,6 +378,7 @@
 				},
 				"configVariables": [],
 				"riscvTargetProcessor": {
+					"qkmcpu": "",
 					"architecture": "rv32i",
 					"multiply_extension": true,
 					"atomic_extension": true,

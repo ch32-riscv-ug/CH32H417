@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : hardware.c
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/10/14
+* Version            : V1.0.3
+* Date               : 2026/12/25
 * Description        : This file provides all the hardware firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -37,7 +37,7 @@ void Hardware(void)
 
     while(1)
     {
-        LCD_ShowChinese(45,40,"«ﬂ∫„Œ¢µÁ◊”",DARKBLUE,WHITE,32,0);
+        LCD_ShowChinese(45,40,"Ê≤ÅÊÅíÂæÆÁîµÂ≠ê",DARKBLUE,WHITE,32,0);
         Delay_Ms(5);
         LCD_ShowString(95,80,"WCH",DARKBLUE,WHITE,32,0);
         Delay_Ms(5);

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ch32h417_rcc.c
 * Author             : WCH
-* Version            : V1.0.4
-* Date               : 2026/10/19
+* Version            : V1.0.5
+* Date               : 2026/12/23
 * Description        : This file provides all the RCC firmware functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -429,17 +429,17 @@ void RCC_ADCHCLKCLKAsSourceConfig(uint32_t RCC_PPRE2_DIV, uint32_t RCC_ADC_DIV)
  */
 void RCC_LSEConfig(uint8_t RCC_LSE)
 {
-    *(__IO uint8_t *)0x40021024 = RCC_LSE_OFF;
-    *(__IO uint8_t *)0x40021024 = RCC_LSE_OFF;
+    *(__IO uint32_t *)0x40021024 = RCC_LSE_OFF;
+    *(__IO uint32_t *)0x40021024 = RCC_LSE_OFF;
 
     switch(RCC_LSE)
     {
         case RCC_LSE_ON:
-            *(__IO uint8_t *)0x40021024 = RCC_LSE_ON;
+            *(__IO uint32_t *)0x40021024 = RCC_LSE_ON;
             break;
 
         case RCC_LSE_Bypass:
-            *(__IO uint8_t *)0x40021024 = RCC_LSE_Bypass | RCC_LSE_ON;
+            *(__IO uint32_t *)0x40021024 = RCC_LSE_Bypass | RCC_LSE_ON;
             break;
 
         default:

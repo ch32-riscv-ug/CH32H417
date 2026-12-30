@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : sdmmc_emmc.h
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2025/10/22
+* Version            : V1.0.3
+* Date               : 2026/12/25
 * Description        : This file contains the headers of the sdmmc_emmc.
 *********************************************************************************
 * Copyright (c) 2024 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -37,7 +37,7 @@
 /* SDMMC_DIV */
 #define RB_SDMMC_DIV_MASK                          ((uint32_t)0x0000001F)      
 
-/*eMMC¡ª¡ªCSD*/
+/*eMMCâ€”â€”CSD*/
 typedef struct
 {
     u8  CSDStruct;
@@ -79,7 +79,7 @@ typedef struct
     u8  Reserved4;
 } eMMC_CSD;
 
-/*eMMC¡ª¡ª Extended CSD*/
+/*eMMCâ€”â€” Extended CSD*/
 typedef union
 {
         struct _EXT_CSD
@@ -261,7 +261,7 @@ typedef struct
     u8  Reserved2;
 } eMMC_CID;
 
-/*eMMC¡ª¡ªCID*/
+/*eMMCâ€”â€”CID*/
 
 typedef struct
 {

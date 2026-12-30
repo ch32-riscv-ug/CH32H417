@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : startup_ch32h417_v5f.s
 * Author             : WCH
-* Version            : V1.0.3
-* Date               : 2025/11/20
+* Version            : V1.0.4
+* Date               : 2026/12/21
 * Description        : CH32h417_416_415 V5F StartUp File.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -489,10 +489,10 @@ handle_reset:
 /* Configure nesting level */
 	li t0, 0x07
 	csrw 0xBC1, t0
-/* Enable interrupt nesting and hardware stack */
+/* Enable interrupt nesting and hardware stack, Configure 3-bit preemption */
     li t0, 0x0F
     csrw 0x804, t0
-/* Enable floating point and global interrupt, configure privileged mode */
+/* Enable floating point and global interrupt, configure privileged mode to U-mode*/
    	li t0, 0x6088           
    	csrw mstatus, t0
 

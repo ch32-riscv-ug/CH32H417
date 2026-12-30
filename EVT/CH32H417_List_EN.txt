@@ -1,5 +1,5 @@
 
-Nanjing Qinheng Microelectronics Co., Ltd. 2026.11
+Nanjing Qinheng Microelectronics Co., Ltd. 2026.12
 
 https://wch-ic.com
 
@@ -145,20 +145,25 @@ Directory
   |      |      |      |-- GPIO
   |      |      |      |      |-- GPIO_Toggle:GPIO routine 
   |      |      |      |-- GUI
-  |      |      |      |      |-- LTDC_LVGL: use LTDC driver to display some animations on the LCD
   |      |      |      |      |-- WCH-GUI-FLASH：WCH-GUI-FLASH routine(Low CPU usage) 
   |      |      |      |      |      |--GUI_ExternalFlash: WCH-GUI-FLASH use external flash routine
   |      |      |      |      |      |--GUI_Onflash：WCH-GUI-FLASH use internal flash routine
   |      |      |      |      |      |--WCHGUI_Lib: WCH-GUI-FLASH core library (with low CPU usage)
   |      |      |      |      |      |--DOC
-  |      |      |      |      |      |      |--Instructions for downloading external FLASH.pdf
+  |      |      |      |      |      |      |--Off-Chip FLASH Programming Instructions.pdf
   |      |      |      |      |      |      |--WCHGUI software documentation.pdf
   |      |      |      |      |-- WCH-GUI-LIVE：WCH-GUI-LIVE routine(Save storage resources)
   |      |      |      |      |      |--DEMO1: WCH-GUI-LIVE basic routine
   |      |      |      |      |      |--DEMO2: WCH-GUI-LIVE complex routine
   |      |      |      |      |      |--WVUI_Lib: WCH-GUI-LIVE core library(with save storage resources)
   |      |      |      |      |      |--DOC
-  |      |      |      |      |      |      |--WCH-GUI-Live library Reference Manual.pdf 
+  |      |      |      |      |      |      |--WCH-GUI-Live library Reference Manual.pdf
+  |      |      |      |      |-- 3D_Cube_Rotation:
+  |      |      |      |      |      |--DEMO1: touch controlled 3D cube demo routine
+  |      |      |      |      |      |--DEMO2: Robot 3D rotation demo routine
+  |      |      |      |      |-- LVGL
+  |      |      |      |      |      |--LTDC_LVGL: use LTDC driver to display some animations on the LCD
+  |      |      |      |      |      |--LvglLib: LVGL library   
   |      |      |      |-- GPHA
   |      |      |      |      |-- GPHA_M2M_WithLCD: The GPHA routine expands the color lookup table image, blends it with a solid color background, and finally displays it on the LCD
   |      |      |      |      |-- GPHA_R2M: Comparison between GPHA solid color filling and software filling

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : GT9xx.c
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/08/01
+* Version            : V1.0.1
+* Date               : 2026/12/29
 * Description        : This file provides some functions.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -28,9 +28,8 @@ TouchChipInfo touchChipInfo;
 #define Touch_RST_PORT GPIOB
 #define Touch_RST_PIN  GPIO_Pin_5
 
-/* NOTE: Touch_RST/Touch_INT are PB14/PB15, which are LTDC_B0/LTDC_B1 on this
- * board. Do not call this function, otherwise the LCD blue channel would be
- * driven by the touch pins. The controller is polled over I2C only. */
+/* NOTE: On this board TOUCH_RST is PB5 and TOUCH_INT is PB4 (see config.h).
+ * Touch_INT is not used in polling mode, but GT9XX_Reset() drives both pins. */
 /*********************************************************************
  * @fn      GT9XX_Reset
  *
@@ -163,7 +162,7 @@ uint8_t GT9XX_WriteReg(uint16_t addr, uint8_t cnt, uint8_t* value)
  *
  * @param   addr - the register address.
  *         cnt  - the number of data.
- *         value - the data to be written.
+ *         value - buffer that receives the read data.
  *
  * @return  status - SUCCESS or ERROR.
  */
@@ -270,9 +269,9 @@ uint8_t Touch_Init(void)
 }
 
 /*********************************************************************
- * @fn      Touch_Init
+ * @fn      Touch_Scan
  *
- * @brief   Initialize the GT9xx.
+ * @brief   Scan the GT9xx and update touchInfo.
  *
  * @return  None.
  */

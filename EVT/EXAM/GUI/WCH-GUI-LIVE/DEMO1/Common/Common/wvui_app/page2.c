@@ -1,6 +1,19 @@
+/*********************************************************************
+ * File Name          : page2.c
+ * Author             : WCH
+ * Version            : V1.0.0
+ * Date               : 2026/12/29
+ * Description        : GUI page 2 with touch test buttons.
+ *********************************************************************************
+* Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
 #include "wvui_app.h"
 #include "wvui_font_mont14low.h"
 
+/* Widget IDs */
 #define PAGE_TITLE_ID (1u)
 #define PAGE_NAV_ID (2u)
 #define PAGE_BAR_ID (3u)
@@ -9,6 +22,7 @@
 #define PAGE_T3_ID (6u)
 #define PAGE_T4_ID (7u)
 
+/* Page 2 widget layout descriptors */
 static const wvui_widget_desc_t s_descs[7] = {
     { .type = WVUI_TYPE_LABEL,    .id = PAGE_TITLE_ID, .x = 16,  .y = 10,  .w = 74,  .h = 18 },
     { .type = WVUI_TYPE_BTN,      .id = PAGE_T1_ID,    .x = 40,  .y = 50,  .w = 100, .h = 40 },
@@ -19,6 +33,16 @@ static const wvui_widget_desc_t s_descs[7] = {
     { .type = WVUI_TYPE_BTN,      .id = PAGE_NAV_ID,   .x = 100, .y = 190, .w = 120, .h = 36 },
 };
 
+/*********************************************************************
+ * @fn      page_back_clicked
+ *
+ * @brief   Button callback to switch from page 2 back to page 1.
+ *
+ * @param   w - button widget that triggered the event.
+ * @param   user - user callback data (unused).
+ *
+ * @return  none.
+ */
 static void page_back_clicked(wvui_widget_t *w, void *user)
 {
     (void)w;
@@ -26,6 +50,16 @@ static void page_back_clicked(wvui_widget_t *w, void *user)
     wvui_page_go(wvui_page1());
 }
 
+/*********************************************************************
+ * @fn      btn_action
+ *
+ * @brief   Progress bar action callback for the four test buttons.
+ *
+ * @param   w - button widget that triggered the event.
+ * @param   user - action code: 1 add, 2 sub, 3 set max, other set min.
+ *
+ * @return  none.
+ */
 static void btn_action(wvui_widget_t *w, void *user)
 {
     wvui_widget_t *bar;
@@ -57,6 +91,17 @@ static void btn_action(wvui_widget_t *w, void *user)
     }
 }
 
+/*********************************************************************
+ * @fn      set_btn
+ *
+ * @brief   Apply style and click action to a test button widget.
+ *
+ * @param   w - target button widget.
+ * @param   text - button text string.
+ * @param   act - action code passed to btn_action.
+ *
+ * @return  none.
+ */
 static void set_btn(wvui_widget_t *w, const char *text, uintptr_t act)
 {
     wvui_btn_set_text(w, text);
@@ -66,6 +111,15 @@ static void set_btn(wvui_widget_t *w, const char *text, uintptr_t act)
     wvui_btn_set_click_cb(w, btn_action, (void *)act);
 }
 
+/*********************************************************************
+ * @fn      page_enter
+ *
+ * @brief   Initialize page 2 widget styles and content on entry.
+ *
+ * @param   self - page instance being entered.
+ *
+ * @return  none.
+ */
 static void page_enter(const wvui_page_t *self)
 {
     wvui_widget_t *w;
@@ -123,10 +177,18 @@ static void page_enter(const wvui_page_t *self)
     }
 }
 
+/* Page 2 instance */
 static wvui_page_t s_page = {
     .descs = s_descs, .count = 7u, .on_enter = page_enter,
 };
 
+/*********************************************************************
+ * @fn      wvui_page2
+ *
+ * @brief   Get the page 2 instance.
+ *
+ * @return  pointer to page 2.
+ */
 wvui_page_t *wvui_page2(void)
 {
     return &s_page;

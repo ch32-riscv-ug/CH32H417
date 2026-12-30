@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
- * File Name          : main_v3f.c
+ * File Name          : main.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2025/03/01
+ * Version            : V1.0.1
+ * Date               : 2026/12/29
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -12,14 +12,22 @@
 
 /*
  *@Note
- polling transceiver mode, master/slave transceiver routine:
- Master:USART2_Tx(PD5)\USART2_Rx(PD6).
- Slave:USART3_Tx(PB10)\USART3_Rx(PB11).
- This example demonstrates sending from USART2 and receiving from USART3.
-
-   Hardware connection:
-			   PD5 -- PB11
-               PD6 -- PB10
+ A demo for wvui
+  LCD: ST7789 240x320 ( 320x240), RGB565
+  pins:     
+    LCD_BLK    -- PB0
+    LCD_DC     -- PB10
+    LCD_RST    -- PB11
+    LCD_CS     -- PB12
+    LCD_SCK    -- PB13
+    LCD_SDA    -- PB15
+  Touch: CST8xxx (default) / GT9xx, select with TOUCH_USE_CST8XXX in config.h
+         soft I2C, polling
+  pins:
+    TP_SCL     -- PB6
+    TP_SDA     -- PB7
+    TP_INT     -- PB4
+    TP_RST     -- PB5
 
 */
 

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : sdio.h
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2024/01/02
+* Version            : V1.0.1
+* Date               : 2026/12/25
 * Description        : This file contains the headers of the SDIO.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -410,7 +410,7 @@ extern eMMC_CardInfo eMMCCardInfo;
 #define SD_CMD_NO_CMD                              ((u8)64)
 
 /*Following commands are SD Card Specific commands.
-  SDIO_APP_CMD ：CMD55 should be sent before sending these commands.
+  SDIO_APP_CMD: CMD55 should be sent before sending these commands.
 */
 #define SD_CMD_APP_SD_SET_BUSWIDTH                 ((u8)6)
 #define SD_CMD_SD_APP_STAUS                        ((u8)13)

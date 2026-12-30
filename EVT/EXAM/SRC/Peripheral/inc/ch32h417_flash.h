@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417_flash.h
 * Author             : WCH
-* Version            : V1.0.2
-* Date               : 2026/04/08
+* Version            : V1.0.3
+* Date               : 2026/12/29
 * Description        : This file contains all the functions prototypes for the FLASH  
 *                      firmware library.
 *********************************************************************************
@@ -106,8 +106,10 @@ typedef enum
 /* FLASH Capacity enumeration */
 typedef enum
 {
-	FLASHCapacity_480K = 0,
-  FLASHCapacity_960K
+  FLASHCapacity_abnormal = 0,
+  FLASHCapacity_480K = 1,
+  FLASHCapacity_960K = 2,
+  FLASHCapacity_1984K = 3
 }FLASHCapacity;
 
 /*Functions used for all devices*/

@@ -1,5 +1,5 @@
 
-南京沁恒微电子股份有限公司 2026.11
+南京沁恒微电子股份有限公司 2026.12
 最新资料请到我们的网站上查询
 https://wch.cn
 
@@ -145,7 +145,6 @@ https://wch.cn
   |      |      |      |-- GPIO
   |      |      |      |      |-- GPIO_Toggle：GPIO例程
   |      |      |      |-- GUI
-  |      |      |      |      |-- LTDC_LVGL：使用LTDC 在屏幕上显示动画
   |      |      |      |      |-- WCH-GUI-FLASH：WCH-GUI-FLASH例程(CPU占用率低) 
   |      |      |      |      |      |--GUI_ExternalFlash: WCH-GUI-FLASH 使用外部flash的例程
   |      |      |      |      |      |--GUI_Onflash：WCH-GUI-FLASH 使用内部flash的例程
@@ -159,6 +158,12 @@ https://wch.cn
   |      |      |      |      |      |--WVUI_Lib: WCH-GUI-LIVE 的核心库(节省存储资源)
   |      |      |      |      |      |--DOC
   |      |      |      |      |      |      |--WCH-GUI-Live库参考手册.pdf  
+  |      |      |      |      |-- 3D_Cube_Rotation:
+  |      |      |      |      |      |--DEMO1: 触控式3D立方体演示例程
+  |      |      |      |      |      |--DEMO2: 机器人3D 旋转演示例程
+  |      |      |      |      |-- LVGL
+  |      |      |      |      |      |--LTDC_LVGL: 使用LTDC 在屏幕上显示动画
+  |      |      |      |      |      |--LvglLib: LVGL库
   |      |      |      |-- GPHA
   |      |      |      |      |-- GPHA_M2M_WithLCD：GPHA 将查色表图像展开并与纯色背景混合最终显示在LCD上
   |      |      |      |      |-- GPHA_R2M：GPHA纯色填充与软件填充对比

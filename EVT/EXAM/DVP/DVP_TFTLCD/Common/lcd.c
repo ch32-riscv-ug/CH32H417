@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : lcd.c
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/09/15
+* Version            : V1.0.2
+* Date               : 2026/12/29
 * Description        : This file contains the headers of the lcd.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -2370,7 +2370,7 @@ void LCD_Init(void)
      
         LCD_WriteReg(0x0007, 0x0133);
     }
-    else if(lcddev.id == 0x9320)//聆彸OK.
+    else if(lcddev.id == 0x9320)//Test OK.
     {
         LCD_WriteReg(0x00, 0x0000);
         LCD_WriteReg(0x01, 0x0100); //Driver Output Contral.
@@ -2511,12 +2511,12 @@ void LCD_Init(void)
         LCD_WriteReg(0x60, 0x2700); //Driver Output Control
         LCD_WriteReg(0x61, 0x0001); //Driver Output Control
         LCD_WriteReg(0x6A, 0x0000); //Vertical Scroll Control
-        LCD_WriteReg(0x80, 0x0000); //Display Position 每 Partial Display 1
-        LCD_WriteReg(0x81, 0x0000); //RAM Address Start 每 Partial Display 1
+        LCD_WriteReg(0x80, 0x0000); //Display Position-Partial Display 1
+        LCD_WriteReg(0x81, 0x0000); //RAM Address Start-Partial Display 1
         LCD_WriteReg(0x82, 0x0000); //RAM address End - Partial Display 1
-        LCD_WriteReg(0x83, 0x0000); //Display Position 每 Partial Display 2
-        LCD_WriteReg(0x84, 0x0000); //RAM Address Start 每 Partial Display 2
-        LCD_WriteReg(0x85, 0x0000); //RAM address End 每 Partail Display2
+        LCD_WriteReg(0x83, 0x0000); //Display Position-Partial Display 2
+        LCD_WriteReg(0x84, 0x0000); //RAM Address Start-Partial Display 2
+        LCD_WriteReg(0x85, 0x0000); //RAM address End-Partail Display2
         LCD_WriteReg(0x90, 0x0013); //Frame Cycle Control
         LCD_WriteReg(0x92, 0x0000);  //Panel Interface Control 2
         LCD_WriteReg(0x93, 0x0003); //Panel Interface control 3

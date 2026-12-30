@@ -1,13 +1,27 @@
+/*********************************************************************
+ * File Name          : wvui_font_mont14low.c
+ * Author             : WCH
+ * Version            : V1.0.0
+ * Date               : 2026/12/29
+ * Description        : Montserrat 14px font data for GUI.
+ *********************************************************************************
+* Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
 /* GENERATED  - do not edit */
 
 #include <stddef.h>
 
 #include "wvui_font_mont14low.h"
 
+/* Unicode ranges covered by the font: space, '0'-'9', 'a'-'z' */
 static const wvui_font_range_t wvui_font_mont14low_ranges[] = {
     { 32u, 32u }, { 48u, 57u }, { 97u, 122u },
 };
 
+/* Glyph descriptors for the covered characters */
 static const wvui_font_glyph_t wvui_font_mont14low_glyph_desc[] = {
     { .adv_w = 4u, .box_w = 0u, .box_h = 0u, .x_ofs = 0, .y_ofs = 0, .bitmap_offset = 0u },
     { .adv_w = 9u, .box_w = 9u, .box_h = 11u, .x_ofs = 0, .y_ofs = 4, .bitmap_offset = 0u },
@@ -48,6 +62,7 @@ static const wvui_font_glyph_t wvui_font_mont14low_glyph_desc[] = {
     { .adv_w = 7u, .box_w = 7u, .box_h = 8u, .x_ofs = 0, .y_ofs = 6, .bitmap_offset = 784u },
 };
 
+/* Glyph bitmap data */
 static const uint8_t wvui_font_mont14low_bitmap_data[] = {
     0x02, 0xF4, 0x00, 0x1E, 0x6E, 0x00, 0x38, 0x07, 0x00, 0x34, 0x03, 0x80,
     0x70, 0x03, 0x80, 0x70, 0x03, 0x80, 0x30, 0x03, 0x80, 0x38, 0x03, 0x40,
@@ -118,6 +133,7 @@ static const uint8_t wvui_font_mont14low_bitmap_data[] = {
     0x07, 0x00, 0x0D, 0x00, 0x38, 0x00, 0x7F, 0xFC,
 };
 
+/* GUI font descriptor for Montserrat 14px */
 const wvui_font_t wvui_font_mont14low = {
     .bpp = 2u,
     .tracking = 0u,

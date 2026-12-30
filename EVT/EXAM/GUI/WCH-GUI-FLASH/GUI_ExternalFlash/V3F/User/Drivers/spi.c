@@ -1,8 +1,8 @@
 /*********************************************************************
  * File Name          : spi.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2023/8/15
+ * Version            : V1.0.1
+ * Date               : 2026/12/25
  * Description        : file for spi.
  *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -151,11 +151,11 @@ void SPI2_Init(void)
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     SPI_InitTypeDef  SPI_InitStructure  = {0};
 
-    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOB | RCC_HB2Periph_GPIOC | RCC_HB2Periph_AFIO, ENABLE);
+    RCC_HB2PeriphClockCmd(RCC_HB2Periph_GPIOB | RCC_HB2Periph_AFIO, ENABLE);
     RCC_HB1PeriphClockCmd(RCC_HB1Periph_SPI2, ENABLE);
 
     GPIO_PinAFConfig(LCD_SCK_PORT, GPIO_PinSource13, GPIO_AF5);
-    GPIO_PinAFConfig(LCD_MOSI_PORT, GPIO_PinSource1, GPIO_AF5);
+    GPIO_PinAFConfig(LCD_MOSI_PORT, GPIO_PinSource15, GPIO_AF5);
 
     GPIO_InitStructure.GPIO_Pin   = LCD_SCK_PIN;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF_PP;

@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417_gpio.h
 * Author             : WCH
-* Version            : V1.0.1
-* Date               : 2025/10/21
+* Version            : V1.0.2
+* Date               : 2026/12/10
 * Description        : This file contains all the functions prototypes for the 
 *                      GPIO firmware library.
 *********************************************************************************
@@ -93,9 +93,9 @@ typedef enum
 #define GPIO_PartialRemap_SDMMC            ((uint32_t)0x001A0400)  /* SDMMC Partial Alternate Function mapping */
 #define GPIO_PartialFullRemap_SDMMC        ((uint32_t)0x001A0C00)  /* SDMMC Full Alternate Function mapping */
 #define GPIO_Remap_TIM2ITR1                ((uint32_t)0x00001000)  /* TIM2 TRIG Alternate Function mapping */
-#define GPIO_Remap_VIO1V8_IO_HSLV          ((uint32_t)0x00200002)  /* VIO(1.8V) GPIO speed configration Alternate Function mapping */
-#define GPIO_Remap_VIO3V3_IO_HSLV          ((uint32_t)0x00200004)  /* VIO(3.3V) GPIO speed configration Alternate Function mapping */
-#define GPIO_Remap_VDD3V3_IO_HSLV          ((uint32_t)0x00200008)  /* VDD(3.3V) GPIO speed configration Alternate Function mapping */
+#define GPIO_Remap_VIO1V8_IO_HSLV          ((uint32_t)0x00200001)  /* VIO(1.8V) GPIO speed configration Alternate Function mapping */
+#define GPIO_Remap_VIO3V3_IO_HSLV          ((uint32_t)0x00200002)  /* VIO(3.3V) GPIO speed configration Alternate Function mapping */
+#define GPIO_Remap_VDD3V3_IO_HSLV          ((uint32_t)0x00200004)  /* VDD(3.3V) GPIO speed configration Alternate Function mapping */
 #define GPIO_Remap_SWJ_Disable             ((uint32_t)0x00300400)  /* SWJ Disable Function mapping */
 
 /* GPIO_Port_Sources */

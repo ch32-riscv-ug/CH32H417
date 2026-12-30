@@ -1,8 +1,8 @@
 /*********************************************************************
  * File Name          : config.h
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2023/8/15
+ * Version            : V1.0.1
+ * Date               : 2026/12/29
  * Description        : file for Config.
  *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -11,6 +11,9 @@
 *******************************************************************************/
 #ifndef __CONFIG_H__
 #define __CONFIG_H__
+
+/* Touch controller selection: 1 = CST8xxx (default), 0 = GT9xx */
+#define TOUCH_USE_CST8XXX 1
 
 /* LCD screen and touch panel GPIO definition (CH32H417QEU) */
 #define LCD_LED_RCC       RCC_HB2Periph_GPIOB

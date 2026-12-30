@@ -1,8 +1,8 @@
 /*********************************************************************
  * File Name          : lcd.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2023/8/15
+ * Version            : V1.0.1
+ * Date               : 2026/12/25
  * Description        : file for lcd screen.
  *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -25,12 +25,30 @@
 #define LCD_MEM_WRITE           (0x2C)
 #define LCD_MEM_READ            (0x2e)
 
+/*********************************************************************
+ * @fn      LCD_WR_REG
+ *
+ * @brief   Send one command byte to the LCD (DC low).
+ *
+ * @param   data - command register address.
+ *
+ * @return  none
+ */
 static void LCD_WR_REG(uint8_t data)
 {
     LCD_DC_CLR();
     SPI2_Write(data);
 }
 
+/*********************************************************************
+ * @fn      LCD_WR_DATA
+ *
+ * @brief   Send one data byte to the LCD (DC high).
+ *
+ * @param   data - data byte to write.
+ *
+ * @return  none
+ */
 static void LCD_WR_DATA(uint8_t data)
 {
     LCD_DC_SET();
@@ -199,6 +217,17 @@ static const uint8_t lcd_st7789_init_cmds[] = {
     0xff,
 };
 
+/*********************************************************************
+ * @fn      LCD_exec_init
+ *
+ * @brief   Execute an LCD initialization command table. Each entry is
+ *          a data length, a command, and the following data bytes;
+ *          the table ends with a 0xFF command.
+ *
+ * @param   init_code - pointer to the command table.
+ *
+ * @return  none
+ */
 void LCD_exec_init(uint8_t* init_code)
 {
     uint8_t* p = init_code;
@@ -227,6 +256,14 @@ void LCD_exec_init(uint8_t* init_code)
     LCD_CS_SET();
 }
 
+/*********************************************************************
+ * @fn      LCD_Init
+ *
+ * @brief   Initialize SPI2, LCD control GPIOs and the ST7789 panel,
+ *          then clear the screen and turn on the backlight.
+ *
+ * @return  none
+ */
 void LCD_Init(void)
 {
 
@@ -290,67 +327,152 @@ void LCD_SetWindows(uint16_t xStar, uint16_t yStar, uint16_t xEnd, uint16_t yEnd
     LCD_CS_SET();
 }
 
-// 设置引脚为高电平
+/*********************************************************************
+ * @fn      LCD_LED_SET
+ *
+ * @brief   Set the LCD backlight pin (PB0) to high level.
+ *
+ * @return  none
+ */
 void LCD_LED_SET(void)
 {
     LCD_LED_PORT->BSHR = LCD_LED_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_CS_SET
+ *
+ * @brief   Set the LCD chip select pin (PB12) to high level.
+ *
+ * @return  none
+ */
 void LCD_CS_SET(void)
 {
     LCD_CS_PORT->BSHR = LCD_CS_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_DC_SET
+ *
+ * @brief   Set the LCD data/command pin (PB10) to high level.
+ *
+ * @return  none
+ */
 void LCD_DC_SET(void)
 {
     LCD_DC_PORT->BSHR = LCD_DC_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_RST_SET
+ *
+ * @brief   Set the LCD reset pin (PB11) to high level.
+ *
+ * @return  none
+ */
 void LCD_RST_SET(void)
 {
     LCD_RST_PORT->BSHR = LCD_RST_PIN;
 }
 
-// 设置引脚为低电平
+/*********************************************************************
+ * @fn      LCD_LED_CLR
+ *
+ * @brief   Set the LCD backlight pin (PB0) to low level.
+ *
+ * @return  none
+ */
 void LCD_LED_CLR(void)
 {
     LCD_LED_PORT->BCR = LCD_LED_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_CS_CLR
+ *
+ * @brief   Set the LCD chip select pin (PB12) to low level.
+ *
+ * @return  none
+ */
 void LCD_CS_CLR(void)
 {
     LCD_CS_PORT->BCR = LCD_CS_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_DC_CLR
+ *
+ * @brief   Set the LCD data/command pin (PB10) to low level.
+ *
+ * @return  none
+ */
 void LCD_DC_CLR(void)
 {
     LCD_DC_PORT->BCR = LCD_DC_PIN;
 }
 
+/*********************************************************************
+ * @fn      LCD_RST_CLR
+ *
+ * @brief   Set the LCD reset pin (PB11) to low level.
+ *
+ * @return  none
+ */
 void LCD_RST_CLR(void)
 {
     LCD_RST_PORT->BCR = LCD_RST_PIN;
 }
 
+/*********************************************************************
+ * @fn      SPI2_wait_for_bsy
+ *
+ * @brief   Wait until SPI2 is no longer busy.
+ *
+ * @return  none
+ */
 void SPI2_wait_for_bsy()
 {
     while (SPI_I2S_GetFlagStatus(SPI2, SPI_I2S_FLAG_BSY) == SET)
         ;
 }
 
+/*********************************************************************
+ * @fn      SPI2_wait_for_txe
+ *
+ * @brief   Wait until the SPI2 transmit buffer is empty.
+ *
+ * @return  none
+ */
 void SPI2_wait_for_txe()
 {
     while (SPI_I2S_GetFlagStatus(SPI2, SPI_I2S_FLAG_TXE) == RESET)
         ;
 }
 
+/*********************************************************************
+ * @fn      SPI2_wait_for_DMA
+ *
+ * @brief   Wait until the SPI2 DMA transfer is complete.
+ *
+ * @return  none
+ */
 void SPI2_wait_for_DMA()
 {
     while (SPI2_DMA_TX_CH->CNTR > 0)
     {
     }
 }
- 
+
+
+/*********************************************************************
+ * @fn      LCD_Clear
+ *
+ * @brief   Fill the whole LCD screen with one color.
+ *
+ * @param   color - RGB565 color value.
+ *
+ * @return  none
+ */
 void LCD_Clear(uint16_t color)
 {
     LCD_Fill(0, 0, LCD_W, LCD_H, color);

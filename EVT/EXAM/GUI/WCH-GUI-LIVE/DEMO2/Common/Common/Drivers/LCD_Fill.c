@@ -2,12 +2,12 @@
 
 #define LCD_FILL_BUF_PIXELS 1024
 
-/* 半字缓冲：直接存标准 RGB565，16 位 SPI 帧会按高字节先发 */
+/* Half-word buffer: stores standard RGB565 directly; 16-bit SPI frame sends the high byte first */
 static uint16_t lcd_fill_buf[LCD_FILL_BUF_PIXELS];
 
 /*
- * 16 位帧轮询发送
- * 一次写一个像素，仅作为 DMA 失败时的回退
+ * 16-bit frame polling transmit
+ * Write one pixel at a time; fallback only when DMA fails
  */
 static void lcd_fill_stream_poll(const uint16_t *buf, uint32_t count)
 {
@@ -27,8 +27,8 @@ static void lcd_fill_stream_poll(const uint16_t *buf, uint32_t count)
 }
 
 /*
- * 半字 DMA 发送，带超时保护
- * count 单位是像素（半字），不是字节
+ * Half-word DMA transmit with timeout protection
+ * count is in pixels (half-words), not bytes
  */
 static uint8_t lcd_fill_dma_send(const uint16_t *buf, uint32_t count)
 {
@@ -82,7 +82,7 @@ void LCD_Fill(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t Color
         return;
     }
 
-    /* 像素总数，单位为半字 */
+    /* Total number of pixels, in half-words */
     total = (uint32_t)(x2 - x1 + 1) * (uint32_t)(y2 - y1 + 1);
 
     for (i = 0; i < LCD_FILL_BUF_PIXELS; i++)
@@ -90,10 +90,10 @@ void LCD_Fill(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t Color
         lcd_fill_buf[i] = Color;
     }
 
-    /* 设置窗口和写 GRAM 命令仍使用 8 位帧 */
+    /* Window setup and GRAM write commands still use 8-bit frames */
     LCD_SetWindows(x1, y1, x2, y2);
 
-    /* 像素阶段切换到 16 位帧，半字 DMA 会自动按高字节先发 */
+    /* Switch to 16-bit frame for the pixel stage; half-word DMA sends the high byte first */
     SPI2_SetDataSize(SPI_DataSize_16b);
 
     LCD_CS_CLR();
@@ -122,7 +122,7 @@ void LCD_Fill(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t Color
         offset += chunk;
     }
 
-    /* 等最后一个半字真正移出，再拉高 CS */
+    /* Wait until the last half-word is shifted out before pulling CS high */
     while (SPI_I2S_GetFlagStatus(SPI2, SPI_I2S_FLAG_TXE) == RESET)
     {
     }
@@ -133,6 +133,6 @@ void LCD_Fill(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t Color
 
     LCD_CS_SET();
 
-    /* 恢复 8 位帧，后续命令才能正常发送 */
+    /* Restore 8-bit frame before sending subsequent commands */
     SPI2_SetDataSize(SPI_DataSize_8b);
 }

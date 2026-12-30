@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT  *******************************
 * File Name          : ch32h417.h
 * Author             : WCH
-* Version            : V1.0.9
-* Date               : 2026/11/05
+* Version            : V1.1.0
+* Date               : 2026/12/24
 * Description        : CH32H417_416_415 Device Peripheral Access Layer Header File.
 *********************************************************************************
 * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -30,7 +30,7 @@
 
 /* CH32H417 Standard Peripheral Library version number */
 #define __CH32H417_STDPERIPH_VERSION_MAIN   (0x01) /* [15:8] main version */
-#define __CH32H417_STDPERIPH_VERSION_SUB    (0x08) /* [7:0] sub version */
+#define __CH32H417_STDPERIPH_VERSION_SUB    (0x09) /* [7:0] sub version */
 #define __CH32H417_STDPERIPH_VERSION        ( (__CH32H417_STDPERIPH_VERSION_MAIN << 8)\
                                              |(__CH32H417_STDPERIPH_VERSION_SUB << 0))
 
@@ -8234,7 +8234,7 @@ typedef struct
 /*                                    RNG                                     */
 /******************************************************************************/
 /********************  Bit definition for RNG_CR register  *******************/
-#define  RNG_CR_RNGEN                                ((uint32_t)0x00000004)
+#define  RNG_CR_RNGEN                                ((uint32_t)0x00000006)
 #define  RNG_CR_IE                                   ((uint32_t)0x00000008)
 
 /********************  Bit definition for RNG_SR register  *******************/

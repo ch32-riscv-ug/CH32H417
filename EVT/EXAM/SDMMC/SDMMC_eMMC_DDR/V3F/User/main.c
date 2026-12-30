@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main_v3f.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2025/03/01
+ * Version            : V1.0.1
+ * Date               : 2026/12/25
  * Description        : Main program body for V3F.
  *********************************************************************************
  * Copyright (c) 2025 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -16,10 +16,10 @@
   This example demonstrates reading and writing all sectors of the eMMC card--KLM8G1GETF-B041 by DDR mode.
   through the SDMMC interface .
   DDR mode is affected by many factors,please modify arguments in fact:
-  1、SDMMC->TUNE_CLK_CMD
-  2、SDMMC->TUNE_DATO
-  3、SDMMC->TUNE_DATI
-  4、SDMMC->CLK_DIV
+  1. SDMMC->TUNE_CLK_CMD
+  2. SDMMC->TUNE_DATO
+  3. SDMMC->TUNE_DATI
+  4. SDMMC->CLK_DIV
   SDMMC--PIN:
     D0--PC8
     D1--PC9

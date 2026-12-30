@@ -1,8 +1,8 @@
 /*********************************************************************
  * File Name          : flash.c
  * Author             : WCH
- * Version            : V1.0.0
- * Date               : 2023/8/15
+ * Version            : V1.0.1
+ * Date               : 2026/12/25
  * Description        : file for spi flash.
  *********************************************************************************
 * Copyright (c) 2023 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -16,6 +16,15 @@
 #include "flash.h"
 #include "spi.h"
 
+/*********************************************************************
+ * @fn      FLASH_readWrite
+ *
+ * @brief   Exchange one byte with the SPI flash over SPI1 (full duplex).
+ *
+ * @param   TxData - byte to send to the flash.
+ *
+ * @return  byte received from the flash.
+ */
 static uint8_t FLASH_readWrite(uint8_t TxData)
 {
     while (SPI_I2S_GetFlagStatus(SPI1, SPI_I2S_FLAG_TXE) == RESET)
@@ -64,8 +73,8 @@ void SPI_FLASH_Init(void)
  * @fn      SPI_Flash_ReadSR
  *
  * @brief   Read W25Qxx status register. 
- *        ！！BIT7  6   5   4   3   2   1   0
- *        ！！SPR   RV  TB  BP2 BP1 BP0 WEL BUSY
+ *        Bits: BIT7  6   5   4   3   2   1   0
+ *              SPR   RV  TB  BP2 BP1 BP0 WEL BUSY
  *
  * @return  byte - status register value.
  */
@@ -186,7 +195,7 @@ uint32_t SPI_Flash_ReadJedecDeviceID(void)
  *
  * @brief   Erase one sector(4Kbyte).
  *
- * @param   Dst_Addr - 0 ！！ 2047
+ * @param   Dst_Addr - 0 ~ 2047
  *
  * @return  none
  */

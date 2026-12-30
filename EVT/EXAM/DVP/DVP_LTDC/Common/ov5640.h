@@ -1,8 +1,8 @@
 /********************************** (C) COPYRIGHT *******************************
 * File Name          : ov5640.h
 * Author             : WCH
-* Version            : V1.0.0
-* Date               : 2025/09/15
+* Version            : V1.0.1
+* Date               : 2026/12/25
 * Description        : This file contains the headers of the OV5640.
 *********************************************************************************
 * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
@@ -191,18 +191,18 @@ typedef enum
 /* ov5640 color hue enumeration definition */
 typedef enum
 {
-    OV5640_Hue_0 = 0, /* hue -180▲ */
-    OV5640_Hue_1,     /* hue -150▲ */
-    OV5640_Hue_2,     /* hue -120▲ */
-    OV5640_Hue_3,     /* hue -90▲ */
-    OV5640_Hue_4,     /* hue -60▲ */
-    OV5640_Hue_5,     /* hue -30▲ */
-    OV5640_Hue_6,     /* hue 0▲ */
-    OV5640_Hue_7,     /* hue +30▲ */
-    OV5640_Hue_8,     /* hue +60▲ */
-    OV5640_Hue_9,     /* hue +90▲ */
-    OV5640_Hue_10,    /* hue +120▲ */
-    OV5640_Hue_11,    /* hue +150▲ */
+    OV5640_Hue_0 = 0, /* hue -180째 */
+    OV5640_Hue_1,     /* hue -150째 */
+    OV5640_Hue_2,     /* hue -120째 */
+    OV5640_Hue_3,     /* hue -90째 */
+    OV5640_Hue_4,     /* hue -60째 */
+    OV5640_Hue_5,     /* hue -30째 */
+    OV5640_Hue_6,     /* hue 0째 */
+    OV5640_Hue_7,     /* hue +30째 */
+    OV5640_Hue_8,     /* hue +60째 */
+    OV5640_Hue_9,     /* hue +90째 */
+    OV5640_Hue_10,    /* hue +120째 */
+    OV5640_Hue_11,    /* hue +150째 */
 } OV5640_Hue_t;
 
 /* ov5640 exposure enumeration definition */
