@@ -25,11 +25,13 @@ Where these land **without writing a remap register**. SWD is live at reset; the
 
 ## Series
 
+Flash and SRAM list every value the series has; more than one means it varies by part number, and the per-part values are in the comparison table below.
+
 | Series | Core | ISA | Flash | SRAM | Main clock | VDD | Packages | Products | Official |
 |---|---|---|---|---|---|---|---|---|---|
 | **CH32H415** | QingKe V5F + QingKe V3F | RV32IMABCF + RV32IMAFCB | 960K | 896K | 160 MHz\* | - | QFN60X6 | 1 | [en](https://www.wch-ic.com/products/CH32H415.html) / [zh](https://www.wch.cn/products/CH32H415.html) |
 | **CH32H416** | QingKe V5F + QingKe V3F | RV32IMABCF + RV32IMAFCB | 480K | 896K | 160 MHz\* | - | QFN60X6 | 1 | [en](https://www.wch-ic.com/products/CH32H416.html) / [zh](https://www.wch.cn/products/CH32H416.html) |
-| **CH32H417** | QingKe V5F + QingKe V3F | RV32IMABCF + RV32IMAFCB | 960K | 896K | 160 MHz\* | - | QFN128,QFN68,QFN88 | 3 | [en](https://www.wch-ic.com/products/CH32H417.html) / [zh](https://www.wch.cn/products/CH32H417.html) |
+| **CH32H417** | QingKe V5F + QingKe V3F | RV32IMABCF + RV32IMAFCB | 960K/1984K | 896K | 160 MHz\* | - | QFN128,QFN68,QFN88 | 4 | [en](https://www.wch-ic.com/products/CH32H417.html) / [zh](https://www.wch.cn/products/CH32H417.html) |
 
 \* the datasheet states no nominal system main frequency for this series, so the figure is the electrical maximum (HCLK) from the characteristics table -- a limit, not a rating.
 
@@ -37,77 +39,78 @@ Where these land **without writing a remap register**. SWD is live at reset; the
 
 ### CH32H417 product comparison
 
-Only the 15 rows that differ between these 3 products; the other 32 are the same for all of them.
+Only the 16 rows that differ between these 4 products; the other 31 are the same for all of them.
 
-| | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) |
-|---|---|---|---|
-| **GPIO** | 65 | 95 | 50 |
-| ADC/TKey Channels | 9+2 | 16+2 | 7+2 |
-| HSADC Channels | 4 | 7 | 4 |
-| DAC (Unit) | 2 | 2 | 1 (DAC2) |
-| OPA | 2(OPA1/3) | 3 | 1(OPA1) |
-| USART | 8 | 8 | 7 |
-| SPI/I2S | 4/2 | 4/2 | 3/2 |
-| QSPI | 1 (QSPI2) | 2 | 1 (QSPI2) |
-| UHSIF | 1 | 1 | 1(1) |
-| SDIO | - | 1 | - |
-| USBFS/OTG_FS | 1 | 1 | - |
-| USBPD Type-C | 1 | 1 | - |
-| FSMC | 1(2) | 1 | 1(2) |
-| SerDes | 1 | 1 | - |
-| SDRAM | 1 | 1 | 1(3) |
+| | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;QFU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QFU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) |
+|---|---|---|---|---|
+| **Flash** | 960K | 960K | 1984K | 960K |
+| **GPIO** | 65 | 95 | 95 | 50 |
+| ADC/TKey Channels | 9+2 | 16+2 | 16+2 | 7+2 |
+| HSADC Channels | 4 | 7 | 7 | 4 |
+| DAC (Unit) | 2 | 2 | 2 | 1 (DAC2) |
+| OPA | 2(OPA1/3) | 3 | 3 | 1(OPA1) |
+| USART | 8 | 8 | 8 | 7 |
+| SPI/I2S | 4/2 | 4/2 | 4/2 | 3/2 |
+| QSPI | 1 (QSPI2) | 2 | 2 | 1 (QSPI2) |
+| UHSIF | 1 | 1 | 1 | 1(1) |
+| SDIO | - | 1 | 1 | - |
+| USBFS/OTG_FS | 1 | 1 | 1 | - |
+| USBPD Type-C | 1 | 1 | 1 | - |
+| FSMC | 1(2) | 1 | 1 | 1(2) |
+| SerDes | 1 | 1 | 1 | - |
+| SDRAM | 1 | 1 | 1 | 1(3) |
 
 <details><summary>All 47 rows</summary>
 
-| | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) |
-|---|---|---|---|
-| **Flash** | 960K | 960K | 960K |
-| **SRAM** | 896K | 896K | 896K |
-| **GPIO** | 65 | 95 | 50 |
-| **Temperature** | -40..85C | -40..85C | -40..85C |
-| Core 1 HS ITCM | 128KB | 128KB | 128KB |
-| Core 1 HS DTCM | 256KB | 256KB | 256KB |
-| SRAM Shared code and data area | 512KB | 512KB | 512KB |
-| ADTM (16-bit) | 2 | 2 | 2 |
-| GPTM (16-bit) | 4 | 4 | 4 |
-| GPTM (32-bit) | 4 | 4 | 4 |
-| Basic (16-bit) | 2 | 2 | 2 |
-| LPTIM | 2 | 2 | 2 |
-| Timer Watchdog | WWDG+IWDG | WWDG+IWDG | WWDG+IWDG |
-| SysTick 32-bit | 2 | 2 | 2 |
-| RTC | √ | √ | √ |
-| ADC/TKey Units | 2 | 2 | 2 |
-| ADC/TKey Channels | 9+2 | 16+2 | 7+2 |
-| HSADC Units | 1 | 1 | 1 |
-| HSADC Channels | 4 | 7 | 4 |
-| DAC (Unit) | 2 | 2 | 1 (DAC2) |
-| OPA | 2(OPA1/3) | 3 | 1(OPA1) |
-| CMP | 1 | 1 | 1 |
-| DFSDM | 1 | 1 | 1 |
-| RNG | 1 | 1 | 1 |
-| LTDC | 1 | 1 | 1 |
-| GPHA | 1 | 1 | 1 |
-| DVP | 1 | 1 | 1 |
-| USART | 8 | 8 | 7 |
-| SPI/I2S | 4/2 | 4/2 | 3/2 |
-| QSPI | 1 (QSPI2) | 2 | 1 (QSPI2) |
-| I2C | 4 | 4 | 4 |
-| I3C | 1 | 1 | 1 |
-| UHSIF | 1 | 1 | 1(1) |
-| CAN | 3 | 3 | 3 |
-| SDMMC | 1 | 1 | 1 |
-| SDIO | - | 1 | - |
-| SAI | 1 | 1 | 1 |
-| SWPMI | 1 | 1 | 1 |
-| USBFS/OTG_FS | 1 | 1 | - |
-| USBHS (USB2.0) | 1 | 1 | 1 |
-| USBSS (USB3.0) | 1 | 1 | 1 |
-| Ethernet | MAC+10/100M PHY | MAC+10/100M PHY | MAC+10/100M PHY |
-| USBPD Type-C | 1 | 1 | - |
-| FSMC | 1(2) | 1 | 1(2) |
-| SerDes | 1 | 1 | - |
-| SDRAM | 1 | 1 | 1(3) |
-| PIOC | 1 | 1 | 1 |
+| | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;QFU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QFU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) |
+|---|---|---|---|---|
+| **Flash** | 960K | 960K | 1984K | 960K |
+| **SRAM** | 896K | 896K | 896K | 896K |
+| **GPIO** | 65 | 95 | 95 | 50 |
+| **Temperature** | -40..85C | -40..85C | -40..85C | -40..85C |
+| Core 1 HS ITCM | 128KB | 128KB | 128KB | 128KB |
+| Core 1 HS DTCM | 256KB | 256KB | 256KB | 256KB |
+| SRAM Shared code and data area | 512KB | 512KB | 512KB | 512KB |
+| ADTM (16-bit) | 2 | 2 | 2 | 2 |
+| GPTM (16-bit) | 4 | 4 | 4 | 4 |
+| GPTM (32-bit) | 4 | 4 | 4 | 4 |
+| Basic (16-bit) | 2 | 2 | 2 | 2 |
+| LPTIM | 2 | 2 | 2 | 2 |
+| Timer Watchdog | WWDG+IWDG | WWDG+IWDG | WWDG+IWDG | WWDG+IWDG |
+| SysTick 32-bit | 2 | 2 | 2 | 2 |
+| RTC | √ | √ | √ | √ |
+| ADC/TKey Units | 2 | 2 | 2 | 2 |
+| ADC/TKey Channels | 9+2 | 16+2 | 16+2 | 7+2 |
+| HSADC Units | 1 | 1 | 1 | 1 |
+| HSADC Channels | 4 | 7 | 7 | 4 |
+| DAC (Unit) | 2 | 2 | 2 | 1 (DAC2) |
+| OPA | 2(OPA1/3) | 3 | 3 | 1(OPA1) |
+| CMP | 1 | 1 | 1 | 1 |
+| DFSDM | 1 | 1 | 1 | 1 |
+| RNG | 1 | 1 | 1 | 1 |
+| LTDC | 1 | 1 | 1 | 1 |
+| GPHA | 1 | 1 | 1 | 1 |
+| DVP | 1 | 1 | 1 | 1 |
+| USART | 8 | 8 | 8 | 7 |
+| SPI/I2S | 4/2 | 4/2 | 4/2 | 3/2 |
+| QSPI | 1 (QSPI2) | 2 | 2 | 1 (QSPI2) |
+| I2C | 4 | 4 | 4 | 4 |
+| I3C | 1 | 1 | 1 | 1 |
+| UHSIF | 1 | 1 | 1 | 1(1) |
+| CAN | 3 | 3 | 3 | 3 |
+| SDMMC | 1 | 1 | 1 | 1 |
+| SDIO | - | 1 | 1 | - |
+| SAI | 1 | 1 | 1 | 1 |
+| SWPMI | 1 | 1 | 1 | 1 |
+| USBFS/OTG_FS | 1 | 1 | 1 | - |
+| USBHS (USB2.0) | 1 | 1 | 1 | 1 |
+| USBSS (USB3.0) | 1 | 1 | 1 | 1 |
+| Ethernet | MAC+10/100M PHY | MAC+10/100M PHY | MAC+10/100M PHY | MAC+10/100M PHY |
+| USBPD Type-C | 1 | 1 | 1 | - |
+| FSMC | 1(2) | 1 | 1 | 1(2) |
+| SerDes | 1 | 1 | 1 | - |
+| SDRAM | 1 | 1 | 1 | 1(3) |
+| PIOC | 1 | 1 | 1 | 1 |
 
 </details>
 
@@ -153,7 +156,7 @@ System block diagram from the [WCH product page](https://www.wch-ic.com/products
 
 ### Evaluation boards
 
-- board-manual:en: [CH32H417 Evaluation Board Reference-EN.pdf](https://ch32-riscv-ug.github.io/CH32H417/EVT/PUB/CH32H417%20Evaluation%20Board%20Reference-EN.pdf)
+- board-manual:en: [CH32H417_Evaluation_Board_Reference.pdf](https://ch32-riscv-ug.github.io/CH32H417/EVT/PUB/CH32H417_Evaluation_Board_Reference.pdf)
 - board-manual:zh: [CH32H417评估板说明书.pdf](https://ch32-riscv-ug.github.io/CH32H417/EVT/PUB/CH32H417%E8%AF%84%E4%BC%B0%E6%9D%BF%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf)
 - schematic-pdf: [CH32H417SCH.pdf](https://ch32-riscv-ug.github.io/CH32H417/EVT/PUB/CH32H417SCH.pdf)
 
@@ -168,7 +171,7 @@ Pinout drawings are in the datasheet (chapter *Pinouts*); each link opens at the
 | QFN60X6 | CH32H415REU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=33) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=26) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN60X6.png) |
 | QFN60X6 | CH32H416RDU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=32) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=26) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN60X6.png) |
 | QFN88 | CH32H417MEU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=30) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=25) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN88.png) |
-| QFN128 | CH32H417QEU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=29) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=24) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN128.png) |
+| QFN128 | CH32H417QEU6, CH32H417QFU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=29) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=24) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN128.png) |
 | QFN68 | CH32H417WEU6 | [en](https://ch32-riscv-ug.github.io/CH32H417/datasheet_en/CH32H417DS0.PDF#page=31) / [zh](https://ch32-riscv-ug.github.io/CH32H417/datasheet_zh/CH32H417DS0.PDF#page=25) | [drawing](https://raw.githubusercontent.com/ch32-riscv-ug/WCH-common/main/image/package_QFN68.png) |
 
 ## Pin maps & alternate functions
@@ -264,8 +267,8 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PA10 | OTG_ID | - | TIM1_CH3 | - | - | LTDC_B4 | DVP_D1 | LTDC_B1 | - | - | - | - | - | USART6_CK | USART1_RX | - | - |
 | PA11 | OTG_DM | - | TIM1_CH4 | - | - | - | - | LTDC_R4 | - | - | - | USART3_CK | I2S2_WS, SPI2_NSS | USART6_RX | USART1_CTS | - | CAN1_RX |
 | PA12 | OTG_DP | - | TIM1_ETR | - | - | TIM1_BKIN2 | - | LTDC_R5 | - | - | - | USART3_RTS | I2S2_CK, SPI2_SCK | USART6_TX | USART1_RTS | - | CAN1_TX |
-| PA13 | - | - | I2S3_SD, SPI3_MOSI | - | - | - | SAI_SD_B | - | - | - | - | USART3_TX | CAN_RX | - | I2C3_SDA | LTDC_B2 | - |
-| PA14 | - | - | I2S3_CK, SPI3_SCK | - | USART8_CK | - | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | - | USART3_RX | CAN_TX | - | I2C3_SCL | - | - |
+| PA13 | - | - | I2S3_SD, SPI3_MOSI | - | - | - | SAI_SD_B | - | - | - | - | USART3_TX | CAN1_RX | - | I2C3_SDA | LTDC_B2 | - |
+| PA14 | - | - | I2S3_CK, SPI3_SCK | - | USART8_CK | - | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | - | USART3_RX | CAN1_TX | - | I2C3_SCL | - | - |
 | PA15 | - | - | TIM2_CH1_ETR | LTDC_B4 | USART8_TX | - | SAI_FS_B | LTDC_B6 | LTDC_CLK | - | - | USART3_CTS | SPI1_NSS | I2S3_WS, SPI3_NSS | I2C3_SMBA | USART6_RTS | LTDC_R3 |
 | PB0 | ADC_IN8, CMP_P0, OPA1_P0 | MCO | TIM1_CH2N | - | - | - | TIM12_ETR | LTDC_G1 | - | TIM3_CH3 | TIM8_CH2N | TIM5_CH4 | - | DFSDM_CKOUT | - | USART6_CTS | LTDC_R3 |
 | PB1 | ADC_IN9, CMP_N0, OPA1_N0 | - | TIM1_CH3N | - | - | - | - | LTDC_G0 | - | TIM3_CH4 | TIM8_CH3N | - | TIM12_CH1 | DFSDM_DATIN1 | - | - | LTDC_R6 |
@@ -282,7 +285,7 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PB14 | - | - | TIM1_CH2N | - | QSPI2_SIOX3 | - | USART7_CK | LTDC_CLK | DVP_VSYNC | TIM9_CH1 | TIM8_CH2N | USART1_TX | SPI2_MISO | LTDC_G0 | USART3_RTS | USART6_RTS | SDIO_D0 |
 | PB15 | - | - | TIM1_CH3N | - | - | - | - | LTDC_G7 | - | TIM9_CH2 | TIM8_CH3N | USART1_RX | I2S2_SD, SPI2_MOSI | - | - | USART6_CTS | SDIO_D1 |
 | PC0 | ADC_IN10, HSADC_IN0 | TIM8_BKIN | - | QSPI2_SIO3 | LTDC_G2 | - | - | LTDC_R5 | - | - | DFSDM_CKIN0 | - | PIOC_IO1 | - | SAI_MCLK_A | - | I2C2_SCL |
-| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | - | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | - | TIM5_CH1 | DFSDM_DATIN0 | - | I2S2_SD, SPI2_MOSI | - | PIOC_IO0, SAI_SD_A | - | I2C2_SDA |
+| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | - | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | - | TIM5_CH1 | DFSDM_DATIN0 | - | I2S2_SD, SPI2_MOSI | SAI_SD_A | PIOC_IO0 | - | I2C2_SDA |
 | PC2 | ADC_IN12, HSADC_IN2, OPA3_P0 | TIM8_CH2N | - | QSPI2_SIOX0 | - | - | - | - | - | TIM5_CH2 | DFSDM_CKIN1 | - | SPI2_MISO | DFSDM_CKOUT | SAI_SCK_A | PIOC_IO1 | I2C2_SMBA |
 | PC3 | ADC_IN13, HSADC_IN3, OPA3_N0 | TIM8_CH3N | - | QSPI2_SIOX1 | - | - | - | - | - | TIM5_CH3 | DFSDM_DATIN1 | - | I2S2_SD, SPI2_MOSI | - | SAI_FS_A | - | - |
 | PC4 | ADC_IN14, CMP_N1, OPA1_OUT0 | - | - | - | - | - | - | LTDC_R7 | - | - | - | - | - | CAN3_RX | I3C_SCL | - | - |
@@ -395,8 +398,8 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PA7 | ADC_IN7, OPA1_N1 | - | TIM1_CH1N | - | - | - | - | LTDC_VSYNC | - | TIM3_CH2 | TIM8_CH1N | - | SPI1_MOSI | - | - | - | TIM10_CH2 | - | - | - |
 | PA11 | OTG_DM | - | TIM1_CH4 | - | - | - | - | LTDC_R4 | - | - | - | USART3_CK | I2S2_WS, SPI2_NSS | USART6_RX | USART1_CTS | - | CAN1_RX | - | - | - |
 | PA12 | OTG_DP | - | TIM1_ETR | - | - | TIM1_BKIN2 | - | LTDC_R5 | - | - | - | USART3_RTS | I2S2_CK, SPI2_SCK | USART6_TX | USART1_RTS | - | CAN1_TX | - | - | - |
-| PA13 | - | - | I2S3_SD, SPI3_MOSI | - | - | - | SAI_SD_B | - | - | - | - | USART3_TX | CAN_RX | - | I2C3_SDA | LTDC_B2 | - | - | - | - |
-| PA14 | SDMMC_D4 | - | I2S3_CK, SPI3_SCK | - | USART8_CK | - | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | - | USART3_RX | CAN_TX | - | I2C3_SCL | - | - | SDMMC_D4 | - | - |
+| PA13 | - | - | I2S3_SD, SPI3_MOSI | - | - | - | SAI_SD_B | - | - | - | - | USART3_TX | CAN1_RX | - | I2C3_SDA | LTDC_B2 | - | - | - | - |
+| PA14 | SDMMC_D4 | - | I2S3_CK, SPI3_SCK | - | USART8_CK | - | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | - | USART3_RX | CAN1_TX | - | I2C3_SCL | - | - | SDMMC_D4 | - | - |
 | PA15 | SDMMC_D5 | - | TIM2_CH1_ETR | LTDC_B4 | USART8_TX | - | SAI_FS_B | LTDC_B6 | LTDC_CLK | - | - | USART3_CTS | SPI1_NSS | I2S3_WS, SPI3_NSS | I2C3_SMBA | USART6_RTS | LTDC_R3 | SDMMC_D5 | - | - |
 | PB0 | ADC_IN8, CMP_P0, OPA1_P0 | MCO | TIM1_CH2N | - | - | - | TIM12_ETR | LTDC_G1 | - | TIM3_CH3 | TIM8_CH2N | TIM5_CH4 | - | DFSDM_CKOUT | - | USART6_CTS | LTDC_R3 | - | - | - |
 | PB1 | ADC_IN9, CMP_N0, OPA1_N0, OPA2_OUT1 | - | TIM1_CH3N | - | - | - | - | LTDC_G0 | - | TIM3_CH4 | TIM8_CH3N | - | TIM12_CH1 | DFSDM_DATIN1 | - | - | LTDC_R6 | - | - | - |
@@ -408,7 +411,7 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PB8 | SWCLK, USBHS_DP | - | TIM10_CH3 | SDIO_D4 | - | - | DVP_D6 | LTDC_B6 | - | TIM4_CH3 | - | I2C1_SCL | PIOC_IO0 | I2C4_SCL | - | USART6_RX | CAN1_RX | - | - | - |
 | PB9 | SWDIO, SWIO, USBHS_DM | - | TIM10_CH4 | SDIO_D5 | I2C4_SMBA | - | DVP_D7 | LTDC_B7 | - | TIM4_CH4 | - | I2C1_SDA | I2S2_WS, SPI2_NSS | I2C4_SDA | PIOC_IO1 | USART6_TX | CAN1_TX | - | - | - |
 | PC0 | ADC_IN10, HSADC_IN0 | TIM8_BKIN | - | QSPI2_SIO3 | LTDC_G2 | - | - | LTDC_R5 | - | - | DFSDM_CKIN0 | - | PIOC_IO1 | - | SAI_MCLK_A | - | I2C2_SCL | - | - | - |
-| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | - | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | - | TIM5_CH1 | DFSDM_DATIN0 | - | I2S2_SD, SPI2_MOSI | - | PIOC_IO0, SAI_SD_A | - | I2C2_SDA | - | - | - |
+| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | - | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | - | TIM5_CH1 | DFSDM_DATIN0 | - | I2S2_SD, SPI2_MOSI | SAI_SD_A | PIOC_IO0 | - | I2C2_SDA | - | - | - |
 | PC2 | ADC_IN12, HSADC_IN2, OPA3_P0 | TIM8_CH2N | - | QSPI2_SIOX0 | - | - | - | - | - | TIM5_CH2 | DFSDM_CKIN1 | - | SPI2_MISO | DFSDM_CKOUT | SAI_SCK_A | PIOC_IO1 | I2C2_SMBA | - | - | - |
 | PC3 | ADC_IN13, HSADC_IN3, OPA3_N0 | TIM8_CH3N | - | QSPI2_SIOX1 | - | - | - | - | - | TIM5_CH3 | DFSDM_DATIN1 | - | I2S2_SD, SPI2_MOSI | - | SAI_FS_A | - | - | - | - | - |
 | PC4 | ADC_IN14, CMP_N1, OPA1_OUT0 | - | - | - | - | - | - | LTDC_R7 | - | - | - | - | - | CAN3_RX | I3C_SCL | - | - | - | - | - |
@@ -440,126 +443,126 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 
 Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417) [ADC](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=ADC) [I2C](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=I2C) [SPI](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=SPI) [SYS](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=SYS) [TIM](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=TIM) [UART](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=UART) [USB](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417&features=USB)
 
-<details><summary><b>CH32H417 pin map</b> (116 pads x 3 products)</summary>
+<details><summary><b>CH32H417 pin map</b> (116 pads x 4 products)</summary>
 
-| Pin name | Type | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) | Notes |
-|---|---|---|---|---|---|
-| PA0 | I/O/A | 21 | 34 | - |  |
-| PA1 | I/O/A | - | 35 | - |  |
-| PA2 | I/O/A | - | 36 | - |  |
-| PA3 | I/O/A | - | 37 | - |  |
-| PA4 | I/O/A | 22 | 39 | - |  |
-| PA5 | I/O/A | 23 | 40 | 20 |  |
-| PA6 | I/O/A | - | 41 | - |  |
-| PA7 | I/O/A | - | 42 | - |  |
-| PA8 | I/O | - | 87 | - |  |
-| PA9 | I/O/A | 54 | 88 | - |  |
-| PA10 | I/O/A | 55 | 89 | - |  |
-| PA11 | I/O/A | 56 | 90 | - |  |
-| PA12 | I/O/A | 57 | 91 | - |  |
-| PA13 | I/O | 58 | 92 | 46 |  |
-| PA14 | I/O | 60 | 94 | 47 |  |
-| PA15 | I/O | 61 | 95 | 48 |  |
-| PB0 | I/O/A | 24 | 45 | 21 |  |
-| PB1 | I/O/A | 25 | 46 | 22 |  |
-| PB2 | I/O/A | - | 47 | - |  |
-| PB3 | I/O | 80 | 115 | - |  |
-| PB4 | I/O | 81 | 116 | - |  |
-| PB5 | I/O | - | 117 | - |  |
-| PB6 | I/O | - | 118 | - |  |
-| PB7 | I/O | - | 119 | - |  |
-| PB8 | I/O/A | 82 | 120 | 67 | SWCLK |
-| PB9 | I/O/A | 83 | 121 | 68 | SWDIO |
-| PB10 | I/O | 32 | 61 | 26 |  |
-| PB11 | I/O | 33 | 62 | 27 |  |
-| PB12 | I/O | 36 | 65 | 30 |  |
-| PB13 | I/O | 37 | 66 | 31 |  |
-| PB14 | I/O | 38 | 67 | 32 |  |
-| PB15 | I/O | - | 68 | - |  |
-| PC0 | I/O/A | 15 | 26 | 15 |  |
-| PC1 | I/O/A | 16 | 27 | 16 |  |
-| PC2 | I/O/A | 17 | 28 | 17 |  |
-| PC3 | I/O/A | 18 | 29 | 18 |  |
-| PC4 | I/O/A | - | 43 | - |  |
-| PC5 | I/O/A | - | 44 | - |  |
-| PC6 | I/O | 50 | 83 | 42 |  |
-| PC7 | I/O | 51 | 84 | 43 |  |
-| PC8 | I/O | 52 | 85 | 44 |  |
-| PC9 | I/O | 53 | 86 | 45 |  |
-| PC10 | I/O | 62 | 96 | 49 |  |
-| PC11 | I/O | 63 | 97 | 50 |  |
-| PC12 | I/O | 64 | 98 | 51 |  |
-| PD0 | I/O | 65 | 99 | 52 |  |
-| PD1 | I/O | 66 | 100 | 53 |  |
-| PD2 | I/O | 67 | 101 | 54 |  |
-| PD3 | I/O | 68 | 102 | 55 |  |
-| PD4 | I/O | 69 | 103 | 56 |  |
-| PD5 | I/O | 70 | 104 | 57 |  |
-| PD6 | I/O | 71 | 106 | 58 |  |
-| PD7 | I/O | 72 | 107 | 59 |  |
-| PD8 | I/O | - | 69 | - |  |
-| PD9 | I/O | - | 70 | - |  |
-| PD10 | I/O | 39 | 71 | 33 |  |
-| PD11 | I/O | 40 | 72 | 34 |  |
-| PD12 | I/O | 41 | 73 | 35 |  |
-| PD13 | I/O | 42 | 74 | 36 |  |
-| PD14 | I/O | 43 | 75 | 37 |  |
-| PD15 | I/O | 44 | 76 | 38 |  |
-| PE0 | I/O | 76 | 111 | 63 |  |
-| PE1 | I/O | 77 | 112 | 64 |  |
-| PE2 | I/O | - | 1 | - |  |
-| PE3 | I/O/SDP | 2 | 2 | - |  |
-| PE4 | I/O/SDP | 3 | 3 | - |  |
-| PE5 | I/O/SDP | 4 | 4 | - |  |
-| PE6 | I/O/SDP | 5 | 5 | - |  |
-| PE7 | I/O/A | - | 52 | - |  |
-| PE8 | I/O/A | - | 53 | - |  |
-| PE9 | I/O/A | - | 54 | - |  |
-| PE10 | I/O | 26 | 55 | - |  |
-| PE11 | I/O | 27 | 56 | - |  |
-| PE12 | I/O | 28 | 57 | - |  |
-| PE13 | I/O | 29 | 58 | 23 |  |
-| PE14 | I/O | 30 | 59 | 24 |  |
-| PE15 | I/O | 31 | 60 | 25 |  |
-| PF0 | I/O | 45 | 77 | 39 |  |
-| PF1 | I/O | 46 | 78 | 40 |  |
-| PF2 | I/O | 47 | 79 | 41 |  |
-| PF3 | I/O | 73 | 108 | 60 |  |
-| PF4 | I/O | 74 | 109 | 61 |  |
-| PF5 | I/O | 75 | 110 | 62 |  |
-| PF6 | I/O | - | 17 | - |  |
-| PF7 | I/O | - | 18 | - |  |
-| PF8 | I/O | - | 19 | - |  |
-| PF9 | I/O/A | - | 20 | - |  |
-| PF10 | I/O/A | - | 21 | - |  |
-| PF11 | I/O/A | - | 48 | - |  |
-| PF12 | I/O/A | - | 49 | - |  |
-| PF13 | I/O | - | 50 | - |  |
-| PF14 | I/O | 78 | 113 | 65 |  |
-| MDIRN | ETH | 7 | 12 | 8 |  |
-| MDIRP | ETH | 8 | 13 | 9 |  |
-| MDITN | ETH | 9 | 14 | 10 |  |
-| MDITP | ETH | 10 | 15 | 11 |  |
-| NRST | I | 14 | 25 | - |  |
-| PC13-RTC | I/O | - | 8 | - |  |
-| PC14-OSC32_IN | I/O/A | - | 9 | - |  |
-| PC15-OSC32_OUT | I/O/A | - | 10 | - |  |
-| SSRXA | USB3.0 | 88 | 127 | 5 |  |
-| SSRXB | USB3.0 | 87 | 126 | 4 |  |
-| SSTXA | USB3.0 | 85 | 124 | 2 |  |
-| SSTXB | USB3.0 | 84 | 123 | 1 |  |
-| VBAT | P | - | 7 | - |  |
-| VDD12A | P | 86 | 125 | 3 |  |
-| VDD33 | P | 1/11/59 | 16/93/128 | 6/12 |  |
-| VDD33A | P | 20 | 33 | 19 |  |
-| VDDIO | P | 19/35 | 6/30/38/51/64/82/114 | 29 |  |
-| VDDK | P | 6/48 | 11/80 | 7 |  |
-| VIO18 | P | 34/49/79 | 63/81/105 | 28/66 |  |
-| VREFP | P | - | 32 | - |  |
-| VSS | P | EP | 22/122/EP | EP |  |
-| VSSA | P | - | 31 | - |  |
-| XI | I/A | 12 | 23 | 13 |  |
-| XO | O/A | 13 | 24 | 14 |  |
+| Pin name | Type | [CH32H417&#8203;MEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417MEU6)&#8203;(QFN88) | [CH32H417&#8203;QEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QEU6)&#8203;(QFN128) | [CH32H417&#8203;QFU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417QFU6)&#8203;(QFN128) | [CH32H417&#8203;WEU6](https://ch32-riscv-ug.github.io/ch32-device-data/pins.html?chip=CH32H417WEU6)&#8203;(QFN68) | Notes |
+|---|---|---|---|---|---|---|
+| PA0 | I/O/A | 21 | 34 | 34 | - |  |
+| PA1 | I/O/A | - | 35 | 35 | - |  |
+| PA2 | I/O/A | - | 36 | 36 | - |  |
+| PA3 | I/O/A | - | 37 | 37 | - |  |
+| PA4 | I/O/A | 22 | 39 | 39 | - |  |
+| PA5 | I/O/A | 23 | 40 | 40 | 20 |  |
+| PA6 | I/O/A | - | 41 | 41 | - |  |
+| PA7 | I/O/A | - | 42 | 42 | - |  |
+| PA8 | I/O | - | 87 | 87 | - |  |
+| PA9 | I/O/A | 54 | 88 | 88 | - |  |
+| PA10 | I/O/A | 55 | 89 | 89 | - |  |
+| PA11 | I/O/A | 56 | 90 | 90 | - |  |
+| PA12 | I/O/A | 57 | 91 | 91 | - |  |
+| PA13 | I/O | 58 | 92 | 92 | 46 |  |
+| PA14 | I/O | 60 | 94 | 94 | 47 |  |
+| PA15 | I/O | 61 | 95 | 95 | 48 |  |
+| PB0 | I/O/A | 24 | 45 | 45 | 21 |  |
+| PB1 | I/O/A | 25 | 46 | 46 | 22 |  |
+| PB2 | I/O/A | - | 47 | 47 | - |  |
+| PB3 | I/O | 80 | 115 | 115 | - |  |
+| PB4 | I/O | 81 | 116 | 116 | - |  |
+| PB5 | I/O | - | 117 | 117 | - |  |
+| PB6 | I/O | - | 118 | 118 | - |  |
+| PB7 | I/O | - | 119 | 119 | - |  |
+| PB8 | I/O/A | 82 | 120 | 120 | 67 | SWCLK |
+| PB9 | I/O/A | 83 | 121 | 121 | 68 | SWDIO |
+| PB10 | I/O | 32 | 61 | 61 | 26 |  |
+| PB11 | I/O | 33 | 62 | 62 | 27 |  |
+| PB12 | I/O | 36 | 65 | 65 | 30 |  |
+| PB13 | I/O | 37 | 66 | 66 | 31 |  |
+| PB14 | I/O | 38 | 67 | 67 | 32 |  |
+| PB15 | I/O | - | 68 | 68 | - |  |
+| PC0 | I/O/A | 15 | 26 | 26 | 15 |  |
+| PC1 | I/O/A | 16 | 27 | 27 | 16 |  |
+| PC2 | I/O/A | 17 | 28 | 28 | 17 |  |
+| PC3 | I/O/A | 18 | 29 | 29 | 18 |  |
+| PC4 | I/O/A | - | 43 | 43 | - |  |
+| PC5 | I/O/A | - | 44 | 44 | - |  |
+| PC6 | I/O | 50 | 83 | 83 | 42 |  |
+| PC7 | I/O | 51 | 84 | 84 | 43 |  |
+| PC8 | I/O | 52 | 85 | 85 | 44 |  |
+| PC9 | I/O | 53 | 86 | 86 | 45 |  |
+| PC10 | I/O | 62 | 96 | 96 | 49 |  |
+| PC11 | I/O | 63 | 97 | 97 | 50 |  |
+| PC12 | I/O | 64 | 98 | 98 | 51 |  |
+| PD0 | I/O | 65 | 99 | 99 | 52 |  |
+| PD1 | I/O | 66 | 100 | 100 | 53 |  |
+| PD2 | I/O | 67 | 101 | 101 | 54 |  |
+| PD3 | I/O | 68 | 102 | 102 | 55 |  |
+| PD4 | I/O | 69 | 103 | 103 | 56 |  |
+| PD5 | I/O | 70 | 104 | 104 | 57 |  |
+| PD6 | I/O | 71 | 106 | 106 | 58 |  |
+| PD7 | I/O | 72 | 107 | 107 | 59 |  |
+| PD8 | I/O | - | 69 | 69 | - |  |
+| PD9 | I/O | - | 70 | 70 | - |  |
+| PD10 | I/O | 39 | 71 | 71 | 33 |  |
+| PD11 | I/O | 40 | 72 | 72 | 34 |  |
+| PD12 | I/O | 41 | 73 | 73 | 35 |  |
+| PD13 | I/O | 42 | 74 | 74 | 36 |  |
+| PD14 | I/O | 43 | 75 | 75 | 37 |  |
+| PD15 | I/O | 44 | 76 | 76 | 38 |  |
+| PE0 | I/O | 76 | 111 | 111 | 63 |  |
+| PE1 | I/O | 77 | 112 | 112 | 64 |  |
+| PE2 | I/O | - | 1 | 1 | - |  |
+| PE3 | I/O/SDP | 2 | 2 | 2 | - |  |
+| PE4 | I/O/SDP | 3 | 3 | 3 | - |  |
+| PE5 | I/O/SDP | 4 | 4 | 4 | - |  |
+| PE6 | I/O/SDP | 5 | 5 | 5 | - |  |
+| PE7 | I/O/A | - | 52 | 52 | - |  |
+| PE8 | I/O/A | - | 53 | 53 | - |  |
+| PE9 | I/O/A | - | 54 | 54 | - |  |
+| PE10 | I/O | 26 | 55 | 55 | - |  |
+| PE11 | I/O | 27 | 56 | 56 | - |  |
+| PE12 | I/O | 28 | 57 | 57 | - |  |
+| PE13 | I/O | 29 | 58 | 58 | 23 |  |
+| PE14 | I/O | 30 | 59 | 59 | 24 |  |
+| PE15 | I/O | 31 | 60 | 60 | 25 |  |
+| PF0 | I/O | 45 | 77 | 77 | 39 |  |
+| PF1 | I/O | 46 | 78 | 78 | 40 |  |
+| PF2 | I/O | 47 | 79 | 79 | 41 |  |
+| PF3 | I/O | 73 | 108 | 108 | 60 |  |
+| PF4 | I/O | 74 | 109 | 109 | 61 |  |
+| PF5 | I/O | 75 | 110 | 110 | 62 |  |
+| PF6 | I/O | - | 17 | 17 | - |  |
+| PF7 | I/O | - | 18 | 18 | - |  |
+| PF8 | I/O | - | 19 | 19 | - |  |
+| PF9 | I/O/A | - | 20 | 20 | - |  |
+| PF10 | I/O/A | - | 21 | 21 | - |  |
+| PF11 | I/O/A | - | 48 | 48 | - |  |
+| PF12 | I/O/A | - | 49 | 49 | - |  |
+| PF13 | I/O | - | 50 | 50 | - |  |
+| PF14 | I/O | 78 | 113 | 113 | 65 |  |
+| MDIRN | ETH | 7 | 12 | 12 | 8 |  |
+| MDIRP | ETH | 8 | 13 | 13 | 9 |  |
+| MDITN | ETH | 9 | 14 | 14 | 10 |  |
+| MDITP | ETH | 10 | 15 | 15 | 11 |  |
+| NRST | I | 14 | 25 | 25 | - |  |
+| PC13-RTC | I/O | - | 8 | 8 | - |  |
+| PC14-OSC32_IN | I/O/A | - | 9 | 9 | - |  |
+| PC15-OSC32_OUT | I/O/A | - | 10 | 10 | - |  |
+| SSRXA | USB3.0 | 88 | 127 | 127 | 5 |  |
+| SSRXB | USB3.0 | 87 | 126 | 126 | 4 |  |
+| SSTXA | USB3.0 | 85 | 124 | 124 | 2 |  |
+| SSTXB | USB3.0 | 84 | 123 | 123 | 1 |  |
+| VBAT | P | - | 7 | 7 | - |  |
+| VDD12A | P | 86 | 125 | 125 | 3 |  |
+| VDD33 | P | 1/11/59 | 16/93/128 | 16/93/128 | 6/12 |  |
+| VDD33A | P | 20 | 33 | 33 | 19 |  |
+| VDDIO | P | 19/35 | 6/30/38/51/64/82/114 | 6/30/38/51/64/82/114 | 29 |  |
+| VDDK | P | 6/48 | 11/80 | 11/80 | 7 |  |
+| VIO18 | P | 34/49/79 | 63/81/105 | 63/81/105 | 28/66 |  |
+| VREFP | P | - | 32 | 32 | - |  |
+| VSS | P | EP | 22/122/EP | 22/122/EP | EP |  |
+| VSSA | P | - | 31 | 31 | - |  |
+| XI | I/A | 12 | 23 | 23 | 13 |  |
+| XO | O/A | 13 | 24 | 24 | 14 |  |
 
 </details>
 
@@ -580,8 +583,8 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PA10 | OTG_ID | SDRAM_D11 | TIM1_CH3 | FSMC_A6, SDRAM_A6 | - | LTDC_B4 | DVP_D1 | LTDC_B1 | - | - | - | - | - | USART6_CK | USART1_RX | SDRAM_D21 | - | - | - | - |
 | PA11 | OTG_DM | SDRAM_D12 | TIM1_CH4 | FSMC_A7, SDRAM_A7 | - | - | - | LTDC_R4 | - | - | - | USART3_CK | I2S2_WS, SPI2_NSS | USART6_RX | USART1_CTS | SDRAM_D22 | CAN1_RX | - | - | - |
 | PA12 | OTG_DP | SDRAM_D13 | TIM1_ETR | FSMC_A8, SDRAM_A8 | - | TIM1_BKIN2 | - | LTDC_R5 | - | - | - | USART3_RTS | I2S2_CK, SPI2_SCK | USART6_TX | USART1_RTS | SDRAM_D23 | CAN1_TX | - | - | - |
-| PA13 | UHSIF_PORT29 | SDRAM_D14 | I2S3_SD, SPI3_MOSI | FSMC_A9, SDRAM_A9 | - | - | SAI_SD_B | - | - | - | SDRAM_BA1 | USART3_TX | CAN_RX | - | I2C3_SDA | LTDC_B2 | - | - | - | - |
-| PA14 | SDMMC_D4, UHSIF_PORT30 | SDRAM_D15 | I2S3_CK, SPI3_SCK | - | USART8_CK | RGMII_RXDV | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | SDRAM_A0 | USART3_RX | CAN_TX | - | I2C3_SCL | - | - | SDMMC_D4 | - | - |
+| PA13 | UHSIF_PORT29 | SDRAM_D14 | I2S3_SD, SPI3_MOSI | FSMC_A9, SDRAM_A9 | - | - | SAI_SD_B | - | - | - | SDRAM_BA1 | USART3_TX | CAN1_RX | - | I2C3_SDA | LTDC_B2 | - | - | - | - |
+| PA14 | SDMMC_D4, UHSIF_PORT30 | SDRAM_D15 | I2S3_CK, SPI3_SCK | - | USART8_CK | RGMII_RXDV | SAI_SCK_B | LTDC_B6 | LTDC_R0 | - | SDRAM_A0 | USART3_RX | CAN1_TX | - | I2C3_SCL | - | - | SDMMC_D4 | - | - |
 | PA15 | SDMMC_D5, UHSIF_PORT31 | FSMC_NBL3, SDRAM_DQM3 | TIM2_CH1_ETR | LTDC_B4 | USART8_TX | SDRAM_A1 | SAI_FS_B | LTDC_B6 | LTDC_CLK | - | RGMII_RXC | USART3_CTS | SPI1_NSS | I2S3_WS, SPI3_NSS | I2C3_SMBA | USART6_RTS | LTDC_R3 | SDMMC_D5 | - | - |
 | PB0 | ADC_IN8, CMP_P0, OPA1_P0 | MCO | TIM1_CH2N | - | - | FSMC_D29, SDRAM_D29 | TIM12_ETR | LTDC_G1 | - | TIM3_CH3 | TIM8_CH2N | TIM5_CH4 | - | DFSDM_CKOUT | SDRAM_DQM3 | USART6_CTS | LTDC_R3 | UHSIF_PORT6 | UHSIF_PORT3 | UHSIF_PORT3 |
 | PB1 | ADC_IN9, CMP_N0, OPA1_N0, OPA2_OUT1 | - | TIM1_CH3N | - | - | FSMC_D30, SDRAM_D30 | - | LTDC_G0 | - | TIM3_CH4 | TIM8_CH3N | - | TIM12_CH1 | DFSDM_DATIN1 | SDRAM_BA0 | - | LTDC_R6 | UHSIF_PORT7 | UHSIF_PORT4 | UHSIF_PORT4 |
@@ -600,8 +603,8 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 | PB14 | UHSIF_PORT15 | FSMC_A23, SDRAM_A9 | TIM1_CH2N | ETH_PHY_LED4 | QSPI2_SIOX3 | FSMC_A14, SDRAM_BA0 | USART7_CK | LTDC_CLK | DVP_VSYNC | TIM9_CH1 | TIM8_CH2N | USART1_TX | SPI2_MISO | LTDC_G0 | USART3_RTS | USART6_RTS | SDIO_D0 | - | - | - |
 | PB15 | - | - | TIM1_CH3N | - | - | FSMC_A15, SDRAM_BA1 | - | LTDC_G7 | - | TIM9_CH2 | TIM8_CH3N | USART1_RX | I2S2_SD, SPI2_MOSI | - | - | USART6_CTS | SDIO_D1 | - | - | - |
 | PC0 | ADC_IN10, HSADC_IN0 | TIM8_BKIN | ETH_MDC | QSPI2_SIO3 | LTDC_G2 | SDRAM_WE_N | - | LTDC_R5 | SDRAM_CAS_N | - | DFSDM_CKIN0 | FSMC_D4 | PIOC_IO1 | - | SAI_MCLK_A | - | I2C2_SCL | UHSIF_CLK | - | - |
-| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | ETH_MDIO | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | SDRAM_WE_N | TIM5_CH1 | DFSDM_DATIN0 | FSMC_D5 | I2S2_SD, SPI2_MOSI | - | PIOC_IO0, SAI_SD_A | - | I2C2_SDA | UHSIF_PORT3 | UHSIF_PORT0 | UHSIF_PORT0 |
-| PC2 | ADC_IN12, HSADC_IN2, OPA3_P0 | TIM8_CH2N | ETH_PPS | QSPI2_SIOX0 | - | SDRAM_CS_NO | - | - | SDRAM_DQM0 | TIM5_CH2 | DFSDM_CKIN1 | FSMC_D6 | SPI2_MISO | DFSDM_CKOUT | SAI_SCK_A | PIOC_IO1 | I2C2_SMBA | UHSIF_PORT4 | UHSIF_PORT1 | UHSIF_PORT1 |
+| PC1 | ADC_IN11, HSADC_IN1 | TIM8_CH1N | ETH_MDIO | QSPI2_SCSXN | SDIO_CK | - | - | LTDC_G5 | SDRAM_WE_N | TIM5_CH1 | DFSDM_DATIN0 | FSMC_D5 | I2S2_SD, SPI2_MOSI | SAI_SD_A | PIOC_IO0 | - | I2C2_SDA | UHSIF_PORT3 | UHSIF_PORT0 | UHSIF_PORT0 |
+| PC2 | ADC_IN12, HSADC_IN2, OPA3_P0 | TIM8_CH2N | ETH_PPS | QSPI2_SIOX0 | - | SDRAM_CS_N0 | - | - | SDRAM_DQM0 | TIM5_CH2 | DFSDM_CKIN1 | FSMC_D6 | SPI2_MISO | DFSDM_CKOUT | SAI_SCK_A | PIOC_IO1 | I2C2_SMBA | UHSIF_PORT4 | UHSIF_PORT1 | UHSIF_PORT1 |
 | PC3 | ADC_IN13, HSADC_IN3, OPA3_N0 | TIM8_CH3N | - | QSPI2_SIOX1 | FSMC_D16, SDRAM_D16 | SDRAM_CKE0 | - | - | SDRAM_DQM1 | TIM5_CH3 | DFSDM_DATIN1 | FSMC_D7 | I2S2_SD, SPI2_MOSI | - | SAI_FS_A | - | - | UHSIF_PORT5 | UHSIF_PORT2 | UHSIF_PORT2 |
 | PC4 | ADC_IN14, CMP_N1, OPA1_OUT0 | - | - | - | - | SDRAM_CS_N0 | - | LTDC_R7 | - | - | - | - | - | CAN3_RX | I3C_SCL | - | - | - | - | - |
 | PC5 | ADC_IN15 | - | - | - | - | SDRAM_CKE0 | CMP_OUT | LTDC_DE | - | - | - | - | - | CAN3_TX | I3C_SDA | - | - | - | - | - |
@@ -685,12 +688,13 @@ Pin functions (filterable): [ALL](https://ch32-riscv-ug.github.io/ch32-device-da
 - In QSPI memory-mapped mode the mapped addresses may only be used for data access, not for instruction access. *(applies: CH32H415, CH32H416, CH32H417; 5th digit of lot number < 3)*
 - When FSPOL=0 (frame sync active low), the SAI frame-sync signal needs an external pull-up resistor. *(applies: CH32H415, CH32H416, CH32H417; 5th digit of lot number < 3)*
 - With the V5F core's next-line predictor on (corecfgr bit 15 NLP_EN = 1, as in the EVT V5F startup value 0x1237B3E0), the core can decode the upper half (byte 2) of a 32-bit instruction as a 16-bit instruction and, when that reads as a jump such as c.jal, continue at its target: ra is not written and the jump is not squashed later. Seen on CH32H417QEU6: in a USART interrupt handler, addi a1,a1,0x2b8 (0x2b858593) at 0x200a81d0 was taken as c.jal +0x570 (its upper half 0x2b85) into the middle of an unrelated function, whose epilogue then returned to a stale ra. The trigger found so far is a taken 16-bit control instruction (c.jalr) at byte 2 of a 16-byte line in code that ran just before; the predictor's record is applied at the same offset of another line whose hash collides, without regard to instruction boundaries (the hash is not known). Moving both places by 0x80 or 0x800 keeps the fault; moving one by 2 bytes or more, or replacing the c.jalr with a 4-byte jalr at byte 0, removes it. Single-stepping, or 0x123733E0 (NLP_EN cleared), runs correctly. Disabling the I-cache, GHR_EN (bit 14) or interrupt nesting (INTSYSCR) does not help. Workarounds measured with CoreMark at 400 MHz (clang): NLP off costs 23 % (1,335 to 1,030 iterations/s); building without compressed instructions (no C, Zca, Zcf, XW) keeps NLP on at -4.7 % (1,273/s) and about 30 % more code, since every instruction then starts on a 4-byte boundary. That holds only if assembly sources and the toolchain's runtime libraries are also built without compressed instructions: with only the C/C++ code rebuilt, the 32-bit instructions whose upper half reads as a jump fell from 485 to 13 in one application, not to 0. *(applies: CH32H415, CH32H416, CH32H417)*
+- The words the random number generator gives within about 100 us after RNGEN is set are nearly the same at every start, with DRDY set as usual. Wait longer than that after enabling it and discard what was read before. *(applies: CH32H417, CH32V307, CH32V407)*
 
 ## EVT examples
 
-224 routines in [EVT/EXAM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM):
+228 routines in [EVT/EXAM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM):
 
-[ADC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ADC) 12 · [APPLICATION](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/APPLICATION) 11 · [CAN](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CAN) 3 · [CPU](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CPU) 20 · [CRC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CRC) 1 · [DAC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DAC) 6 · [DFSDM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DFSDM) 11 · [DMA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DMA) 3 · [DVP](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DVP) 3 · [ECDC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ECDC) 2 · [ETH](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ETH) 16 · [EXTI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/EXTI) 1 · [FLASH](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/FLASH) 2 · [FMC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/FMC) 9 · [GPHA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GPHA) 2 · [GPIO](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GPIO) 1 · [GUI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GUI) 7 · [HSADC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/HSADC) 1 · [I2C](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I2C) 6 · [I2S](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I2S) 2 · [I3C](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I3C) 3 · [IAP](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/IAP) 1 · [IWDG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/IWDG) 1 · [LPTIM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/LPTIM) 2 · [LTDC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/LTDC) 1 · [OPA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/OPA) 2 · [PIOC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/PIOC) 5 · [PWR](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/PWR) 7 · [QSPI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/QSPI) 3 · [RCC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RCC) 3 · [RNG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RNG) 1 · [RTC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RTC) 2 · [SAI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SAI) 1 · [SDIO](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SDIO) 2 · [SDMMC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SDMMC) 3 · [SPI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SPI) 7 · [SWPMI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SWPMI) 2 · [SerDes](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SerDes) 2 · [TIM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/TIM) 14 · [TKey](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/TKey) 2 · [UHSIF](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/UHSIF) 1 · [USART](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USART) 7 · [USBFS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBFS) 13 · [USBHS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBHS) 12 · [USBPD](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBPD) 2 · [USBSS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBSS) 5 · [WWDG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/WWDG) 1
+[ADC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ADC) 12 · [APPLICATION](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/APPLICATION) 11 · [CAN](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CAN) 3 · [CPU](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CPU) 20 · [CRC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/CRC) 1 · [DAC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DAC) 6 · [DFSDM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DFSDM) 11 · [DMA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DMA) 3 · [DVP](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/DVP) 3 · [ECDC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ECDC) 2 · [ETH](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/ETH) 16 · [EXTI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/EXTI) 1 · [FLASH](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/FLASH) 2 · [FMC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/FMC) 9 · [GPHA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GPHA) 2 · [GPIO](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GPIO) 1 · [GUI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/GUI) 11 · [HSADC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/HSADC) 1 · [I2C](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I2C) 6 · [I2S](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I2S) 2 · [I3C](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/I3C) 3 · [IAP](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/IAP) 1 · [IWDG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/IWDG) 1 · [LPTIM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/LPTIM) 2 · [LTDC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/LTDC) 1 · [OPA](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/OPA) 2 · [PIOC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/PIOC) 5 · [PWR](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/PWR) 7 · [QSPI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/QSPI) 3 · [RCC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RCC) 3 · [RNG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RNG) 1 · [RTC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/RTC) 2 · [SAI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SAI) 1 · [SDIO](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SDIO) 2 · [SDMMC](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SDMMC) 3 · [SPI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SPI) 7 · [SWPMI](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SWPMI) 2 · [SerDes](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/SerDes) 2 · [TIM](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/TIM) 14 · [TKey](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/TKey) 2 · [UHSIF](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/UHSIF) 1 · [USART](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USART) 7 · [USBFS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBFS) 13 · [USBHS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBHS) 12 · [USBPD](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBPD) 2 · [USBSS](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/USBSS) 5 · [WWDG](https://github.com/ch32-riscv-ug/CH32H417/tree/main/EVT/EXAM/WWDG) 1
 
 ## Reference
 
